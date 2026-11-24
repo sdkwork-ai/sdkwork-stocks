@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "kind": "sdkwork.scaffold.instance",
+  "generator": "sdkwork-scaffold",
+  "generatorVersion": "1.5.0",
+  "generatedAt": "2026-11-24T19:25:26.538Z",
+  "application": {
+    "code": "stocks",
+    "name": "SDKWork Stocks",
+    "owner": "sdkwork-platform",
+    "domain": "stocks",
+    "appType": "APP_REACT",
+    "architectures": [
+      "pc",
+      "h5"
+    ],
+    "surfaces": [
+      "pc",
+      "h5"
+    ],
+    "components": [],
+    "componentMode": "linked"
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "kind": "sdkwork.scaffold.social-login-contract",
+  "providerAuthority": "sdkwork-iam",
+  "backend": {
+    "configuration": "IAM provider administration (oauth_providers / oauth_clients)",
+    "discovery": "GET /oauth/providers",
+    "authorization": "POST /oauth/authorization_urls",
+    "callback": "IAM-owned /oauth/callbacks/{providerCode}",
+    "secretsOwner": "sdkwork-iam"
+  },
+  "frontend": {
+    "enabledProviders": [],
+    "providerLabels": {},
+    "redirectUri": "sdkwork://oauth/callback",
+    "rendering": "render the intersection of IAM discovery and this local allowlist"
+  },
+  "providers": [
+    {
+      "id": "apple",
+      "label": "Apple",
+      "aliases": [],
+      "enabled": false
+    },
+    {
+      "id": "google",
+      "label": "Google",
+      "aliases": [],
+      "enabled": false
+    },
+    {
+      "id": "meta",
+      "label": "Meta",
+      "aliases": [
+        "facebook"
+      ],
+      "enabled": false
+    },
+    {
+      "id": "github",
+      "label": "GitHub",
+      "aliases": [],
+      "enabled": false
+    },
+    {
+      "id": "x",
+      "label": "X",
+      "aliases": [
+        "twitter"
+      ],
+      "enabled": false
+    },
+    {
+      "id": "wechat",
+      "label": "WeChat",
+      "aliases": [
+        "weixin",
+        "wechat_open"
+      ],
+      "enabled": false
+    }
+  ]
+}

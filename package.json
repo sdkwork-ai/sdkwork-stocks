@@ -1,0 +1,42 @@
+{
+  "name": "sdkwork-stocks",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Market data, quotes and watchlists for SDKWork.",
+  "license": "AGPL-3.0-or-later",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "pnpm dev:standalone",
+    "dev:standalone": "node scripts/sdkwork-command.mjs dev --deployment-profile standalone --environment development",
+    "dev:cloud": "node scripts/sdkwork-command.mjs dev --deployment-profile cloud --environment development",
+    "stop": "node scripts/sdkwork-command.mjs stop",
+    "build": "node scripts/sdkwork-command.mjs build",
+    "test": "node scripts/sdkwork-command.mjs test",
+    "check": "node scripts/sdkwork-command.mjs check",
+    "verify": "node scripts/sdkwork-command.mjs verify",
+    "clean": "node scripts/sdkwork-command.mjs clean",
+    "typecheck": "node scripts/sdkwork-command.mjs typecheck",
+    "api:assembly:materialize": "node ../sdkwork-specs/tools/materialize-api-assembly.mjs --root .",
+    "api:assembly:validate": "node ../sdkwork-specs/tools/validate-api-assembly.mjs --root .",
+    "check:workspace": "node ../sdkwork-specs/tools/check-workspace-layout.mjs --root .",
+    "check:baseline": "node ../sdkwork-specs/tools/audit-repository-baseline.mjs --root .",
+    "check:pnpm-script-standard": "node ../sdkwork-specs/tools/check-pnpm-script-standard.mjs --root .",
+    "check:manifest": "node ../sdkwork-specs/tools/check-app-manifest-standard.mjs --root .",
+    "db:validate": "node ../sdkwork-specs/tools/check-database-framework-standard.mjs --root .",
+    "db:plan": "cargo run --manifest-path ../sdkwork-database/Cargo.toml -p sdkwork-database-cli -- --app-root . plan",
+    "db:init": "cargo run --manifest-path ../sdkwork-database/Cargo.toml -p sdkwork-database-cli -- --app-root . init",
+    "db:migrate": "cargo run --manifest-path ../sdkwork-database/Cargo.toml -p sdkwork-database-cli -- --app-root . migrate",
+    "db:seed": "cargo run --manifest-path ../sdkwork-database/Cargo.toml -p sdkwork-database-cli -- --app-root . seed",
+    "db:status": "cargo run --manifest-path ../sdkwork-database/Cargo.toml -p sdkwork-database-cli -- --app-root . status",
+    "db:drift": "cargo run --manifest-path ../sdkwork-database/Cargo.toml -p sdkwork-database-cli -- --app-root . drift",
+    "db:drift:check": "cargo run --manifest-path ../sdkwork-database/Cargo.toml -p sdkwork-database-cli -- --app-root . drift-check",
+    "db:bootstrap": "cargo run --manifest-path ../sdkwork-database/Cargo.toml -p sdkwork-database-cli -- --app-root . bootstrap",
+    "db:materialize:contract": "node ../sdkwork-specs/tools/materialize-database-contract-from-baseline.mjs --root . --baseline database/ddl/baseline/postgres/0001_stocks_baseline.sql --module-id stocks --owner stocks-platform --prefixes stock_",
+    "db:seed:instruments:generate": "node tools/stock_instrument_seed_import.mjs",
+    "db:seed:instruments:check": "node tools/stock_instrument_seed_import.mjs --check",
+    "test:contract:database": "node ../sdkwork-specs/tools/check-database-framework-standard.mjs --root ."
+  }
+}

@@ -1,0 +1,53 @@
+schema_version: 1
+kind: sdkwork.database.schema
+database_role: authoritative-server
+module_id: stocks
+contract_version: 0.1.0
+owner_team: stocks-platform
+compliance_level: L2
+engines:
+  - postgres
+table_prefix: stock_
+tables:
+  - name: stock_instrument
+    lifecycle_status: active
+    owner: stocks-platform
+  - name: stock_quote_daily
+    lifecycle_status: active
+    owner: stocks-platform
+  - name: stock_quote_snapshot
+    lifecycle_status: active
+    owner: stocks-platform
+  - name: stock_market_cap_daily
+    lifecycle_status: active
+    owner: stocks-platform
+  - name: stock_corporate_action
+    lifecycle_status: active
+    owner: stocks-platform
+  - name: stock_adjustment_factor
+    lifecycle_status: active
+    owner: stocks-platform
+  - name: stock_index
+    lifecycle_status: active
+    owner: stocks-platform
+  - name: stock_index_member
+    lifecycle_status: active
+    owner: stocks-platform
+  - name: stock_watchlist
+    lifecycle_status: active
+    owner: stocks-platform
+  - name: stock_watchlist_item
+    lifecycle_status: active
+    owner: stocks-platform
+  - name: stock_alert_rule
+    lifecycle_status: active
+    owner: stocks-platform
+  - name: stock_quote_source
+    lifecycle_status: active
+    owner: stocks-platform
+  - name: stock_fx_rate
+    lifecycle_status: active
+    owner: stocks-platform
+  - name: stock_ingest_checkpoint
+    lifecycle_status: active
+    owner: stocks-platform

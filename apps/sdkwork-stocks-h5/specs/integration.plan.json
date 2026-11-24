@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "kind": "sdkwork.scaffold.architecture-integration",
+  "architecture": "h5",
+  "title": "H5",
+  "kindName": "web",
+  "language": "typescript",
+  "runtime": {
+    "family": "web",
+    "framework": "react",
+    "defaultPlatform": "H5",
+    "defaultArchitecture": "x64"
+  },
+  "components": []
+}

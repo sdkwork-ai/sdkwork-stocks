@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "kind": "sdkwork.scaffold.component-selection",
+  "generatedAt": "2026-11-24T19:25:26.538Z",
+  "architectures": [
+    "pc",
+    "h5"
+  ],
+  "components": []
+}

@@ -1,0 +1,131 @@
+{
+  "schemaVersion": 3,
+  "kind": "agent.app",
+  "app": {
+    "key": "sdkwork-stocks",
+    "name": "sdkwork-stocks",
+    "displayName": "SDKWork Stocks",
+    "description": "Market data, quotes and watchlists for SDKWork.",
+    "officialWebsiteUrl": "https://sdkwork.com/apps/sdkwork-stocks",
+    "appType": "APP_REACT",
+    "identifiers": {
+      "packageName": "com.sdkwork.stocks",
+      "bundleId": "com.sdkwork.stocks",
+      "desktopAppId": "com.sdkwork.stocks",
+      "containerImage": "sdkwork/stocks"
+    }
+  },
+  "backend": {},
+  "runtime": {
+    "family": "web",
+    "framework": "react",
+    "defaultPlatform": "WEB",
+    "defaultArchitecture": "x64",
+    "supportedDeploymentProfiles": [
+      "standalone",
+      "cloud"
+    ],
+    "defaultDeploymentProfile": "standalone"
+  },
+  "media": {
+    "icons": {
+      "primary": {
+        "id": "sdkwork-stocks-primary-icon",
+        "type": "ICON",
+        "purpose": "PRIMARY",
+        "path": "assets/media/icons/icon-1024.png",
+        "url": "https://cdn.sdkwork.com/apps/sdkwork-stocks/assets/icon-1024.png",
+        "platform": "WEB",
+        "locale": "en-US",
+        "width": 1024,
+        "height": 1024,
+        "format": "PNG",
+        "fileSizeBytes": 25482,
+        "alphaChannel": false,
+        "sortOrder": 0,
+        "enabled": true,
+        "metadata": {
+          "scaffoldIcon": true,
+          "note": "Scaffold-generated geometric icon. Replace with designed brand media before catalog or store publication."
+        }
+      },
+      "platform": []
+    },
+    "screenshots": [],
+    "previews": [],
+    "metadata": {
+      "standard": "sdkwork-app-assets.v1",
+      "assetVersion": "0.1.0",
+      "defaultLocale": "en-US",
+      "generatedPlaceholder": true
+    }
+  },
+  "publish": {
+    "status": "DRAFT",
+    "platforms": [
+      "WEB",
+      "H5"
+    ],
+    "installPlatforms": [
+      "WEB",
+      "H5"
+    ],
+    "stores": []
+  },
+  "artifacts": {
+    "installConfig": {
+      "packages": []
+    }
+  },
+  "release": {
+    "currentVersion": "0.1.0",
+    "latest": {
+      "DEV": "0.1.0",
+      "STABLE": "0.1.0"
+    },
+    "notes": [
+      {
+        "version": "0.1.0",
+        "releaseChannel": "DEV",
+        "title": "SDKWork Stocks 0.1.0",
+        "summary": "Initial SDKWork scaffold.",
+        "content": "Repository baseline and PC/H5 application shells initialized from sdkwork-scaffold.",
+        "highlights": [
+          "Standard repository layout and Canon documentation",
+          "PC and H5 React/Vite application shells",
+          "Standard pnpm command surface"
+        ],
+        "packageIds": [],
+        "publishedAt": "2026-11-24T19:25:26.538Z",
+        "current": true,
+        "forceUpdate": false,
+        "minSupportedVersion": "0.1.0",
+        "metadata": {}
+      }
+    ],
+    "defaultChannel": "DEV"
+  },
+  "security": {
+    "checksumRequired": false,
+    "signatureRequired": false,
+    "sbomRequired": false
+  },
+  "devApp": {
+    "enabled": true
+  },
+  "metadata": {
+    "status": "scaffold",
+    "deploymentConfig": "etc/sdkwork.deployment.config.json",
+    "scaffold": {
+      "generator": "sdkwork-scaffold",
+      "version": "1.5.0",
+      "generatedAt": "2026-11-24T19:25:26.538Z",
+      "architectures": [
+        "pc",
+        "h5"
+      ],
+      "components": [],
+      "primaryArchitecture": "pc"
+    }
+  }
+}

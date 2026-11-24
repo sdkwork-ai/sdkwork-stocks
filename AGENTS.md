@@ -1,0 +1,317 @@
+# Repository Guidelines
+
+## SDKWORK Soul
+
+Read `../sdkwork-specs/SOUL.md` before executing repository tasks. Standards before memory, dictionary before context, evidence before completion, stop on ambiguity.
+
+## SDKWORK Standards
+
+This repository follows `../sdkwork-specs/README.md`. Global standards are the single source of truth; do not copy their bodies locally. Use the nearest local `AGENTS.md` and local specs first, then load only the task-specific global specs.
+
+## Application Identity
+
+`agent.app.config.json` owns application identity, registration, app type, runtime family, and release declaration. `etc/` owns concrete deployment/runtime values. The app manifest is not runtime configuration authority.
+
+This repository owns the `stocks` application in the `stocks` domain.
+
+## Local Dictionary Structure
+
+- `AGENTS.md` — agent execution rules and relative standards entrypoint.
+- `agent.app.config.json` — application identity and release declaration.
+- `.sdkwork/` — source-controlled local skills, plugins, and workspace metadata. Not runtime state.
+- `specs/` — repository/application contracts and, below each module, module-local `component.spec.json`.
+- `specs/components.selected.json` — selected common components and resolved SDK package/path per architecture.
+- `config/components/` — per-component runtime configuration. Change settings here, not in generated registries.
+- `docs/` — Canon PRD, technical architecture, and `docs/components/` integration records.
+- `apps/` — application surfaces. Each child is one architecture root.
+- `apis/` — authored API contracts and materialization inputs.
+- `sdks/` — SDK families and generated SDK output. Generated output is generator-owned.
+- `crates/` — Rust crates when a backend is added.
+- `etc/` — source-controlled deployment and runtime profiles.
+- `scripts/` — thin command entrypoints.
+- `tools/` — reusable developer and operator tooling.
+- `tests/` — cross-package and contract verification.
+- `external/`, `third_party/`, `vendor/` — optional read-only upstream source. Never modify.
+
+## Spec Resolution Order
+
+1. Current or nearest `AGENTS.md`.
+2. `agent.app.config.json` when identity or release is involved.
+3. Nearest module `specs/README.md` and `specs/component.spec.json`.
+4. Repository/application `specs/` for cross-module contracts.
+5. `.sdkwork/README.md`, `.sdkwork/skills/`, and `.sdkwork/plugins/` when relevant.
+6. `../sdkwork-specs/README.md` and the task-specific global specs.
+7. Implementation files.
+
+Local files may narrow a task but may not contradict global standards.
+
+## Required Specs By Task Type
+
+| Task | Required specs |
+| --- | --- |
+| Any code change | `CODE_STYLE_SPEC.md`, `NAMING_SPEC.md`, plus the touched language/framework spec |
+| TypeScript or Node code | `TYPESCRIPT_CODE_SPEC.md` |
+| React UI | `FRONTEND_CODE_SPEC.md`, `FRONTEND_SPEC.md`, `UI_ARCHITECTURE_SPEC.md`, and the matching app architecture and UI spec |
+| PC surface | `APP_PC_ARCHITECTURE_SPEC.md`, `APP_PC_REACT_UI_SPEC.md` |
+| H5 surface | `APP_H5_ARCHITECTURE_SPEC.md`, `APP_MOBILE_REACT_UI_SPEC.md` |
+| App identity or release | `APP_MANIFEST_SPEC.md`, `CONFIG_SPEC.md`, `DEPLOYMENT_SPEC.md` |
+| Source config or environment profiles | `SOURCE_CONFIG_SPEC.md`, `CONFIG_SPEC.md`, `ENVIRONMENT_SPEC.md`, `DEPLOYMENT_SPEC.md` |
+| API work | `API_SPEC.md`, `WEB_FRAMEWORK_SPEC.md`, `WEB_BACKEND_SPEC.md`, `SDK_SPEC.md`, `TEST_SPEC.md` |
+| SDK generation or consumption | `SDK_SPEC.md`, `SDK_WORKSPACE_GENERATION_SPEC.md`, `API_SPEC.md`, `APP_SDK_INTEGRATION_SPEC.md` |
+| Component selection or configuration | `APP_COMPOSITION_SPEC.md`, `COMPONENT_SPEC.md`, `APP_SDK_INTEGRATION_SPEC.md`, `specs/components.selected.json` |
+| Build scripts or dev runners | `CODE_STYLE_SPEC.md` §7, `TYPESCRIPT_CODE_SPEC.md` §5, `PNPM_SCRIPT_SPEC.md` §11 |
+| Delete, move, overwrite, or reset | `DESTRUCTIVE_OPERATION_SPEC.md`, `CODE_STYLE_SPEC.md` §8 |
+| Repair or restore lost content | `ROLLBACK_RESTRICTION_SPEC.md`, `SOUL.md` §5.1 |
+| Security or auth | `IAM_SPEC.md`, `IAM_LOGIN_INTEGRATION_SPEC.md`, `SECURITY_SPEC.md`, `PRIVACY_SPEC.md` |
+
+Loading is progressive. Do not eagerly load unrelated language, runtime, UI, deployment, or SDK specs.
+
+## Code Style Rules
+
+- Keep app shells thin: bootstrap, providers, routing, layout, and dependency construction only.
+- Business behavior belongs in packages, services, or route crates — not in shell components.
+- UI code never builds raw HTTP calls or manual auth headers; consume generated SDKs through injected service ports.
+- TypeScript is strict. Avoid `any`, unchecked JSON casts, and type assertions that hide contract drift.
+- Use typed errors and safe localized user-facing copy.
+- Generated SDK output is never hand-edited. Fix the generation chain and regenerate.
+- Public commands use the standard pnpm vocabulary from `PNPM_SCRIPT_SPEC.md`.
+- Deletion follows `DESTRUCTIVE_OPERATION_SPEC.md`: enumerate exact paths; never delete by wildcard, glob, recursive walk, `git rm -r`, or `git clean -f*`.
+- Defects are fixed forward. Never use git-level rollback as a remedy; restore lost content additively with an explicit enumerated pathspec.
+
+## Build, Test, and Verification
+
+```bash
+pnpm install
+pnpm check      # typecheck plus SDKWork standards gates
+pnpm test       # local contract tests
+pnpm build
+pnpm verify     # check + test + build
+```
+
+Record exact commands and outputs. `pnpm build` writes browser artifacts to `apps/sdkwork-stocks-<surface>/dist/standalone/prod`.
+
+## Agent Execution Rules
+
+- Read the nearest `AGENTS.md` first, then only the specs required by the task.
+- Inspect before editing. Do not claim a command passed without running it.
+- Stop and report when a required standard path is unresolved or two authorities conflict.
+- Keep changes scoped. Do not rewrite unrelated files, generated output, or another surface.
+- Do not commit secrets, credentials, local env files, build output, or user data.
+- Development happens on `main`. A detached HEAD or side branch is not an authoring venue.
+
+## App SDK Consumer Imports
+
+This repository currently ships no generated SDK clients. When generated app or backend SDKs are added, follow `../sdkwork-specs/APP_SDK_INTEGRATION_SPEC.md` §9 and import only `@sdkwork/*-app-sdk` or `@sdkwork/*-backend-sdk` package entrypoints. Do not import generated transport internals or construct raw HTTP clients for business flows.
+
+## HTTP API Response Envelope
+
+This repository currently owns no HTTP API operations. When an API surface is added, follow `../sdkwork-specs/API_SPEC.md` §4.5 and §14-§16, including the `SdkWorkApiResponse` envelope, numeric `ProblemDetail` errors, operation patterns, and `check-api-operation-patterns.mjs`. Do not paraphrase or weaken the envelope locally.
+
+## Human Review Rules
+
+Human review is required for API contracts, database migrations, security or auth changes, deployment topology, release configuration, generated-output policy changes, and any destructive operation. Review evidence belongs under `docs/engineering/` when the change is non-trivial.
+
+## Canon Links
+
+- [Documentation index](docs/README.md)
+- [Product PRD](docs/product/prd/PRD.md)
+- [Technical architecture](docs/architecture/tech/TECH_ARCHITECTURE.md)
+- [Local specs](specs/README.md)
+- [Workspace metadata](.sdkwork/README.md)
+
+<!-- SDKWORK-MAIN-BRANCH-STANDARD: v1 -->
+## Main-Branch Development
+
+Authority: `../sdkwork-specs/REPOSITORY_BASELINE_SPEC.md` section 1.
+
+Development happens on `main`. Everything authored in this repository is committed onto `main`.
+
+- A working tree that receives authored content MUST have `main` checked out as its current branch
+  for the whole time that work is in progress. Commit onto `main` directly; do not commit onto a
+  branch a later merge is expected to bring in.
+- A detached HEAD MUST NOT be used as a development venue. A commit created while HEAD is detached
+  from every branch is reachable only through the reflog — absent from every branch history, from a
+  fresh `git clone` of this repository, and from every other working tree — so the work it carries
+  is one `git gc` away from being unrecoverable. Do not check out a bare commit, a tag, or an older
+  ref in order to "get a clean starting point" and commit there.
+- A side branch MUST NOT be used as a development venue either. There is no long-lived feature,
+  release, maintenance, or personal branch, and this repository MUST NOT accumulate local commits
+  that `main` cannot reach: making them findable would then depend on a merge that may never happen.
+- A checkout off `main` is legitimate only while it stays read-only — a dependency or SDK pinned to
+  an explicit commit, a release artifact checkout, or a bisect. No authored change is committed there.
+- A working tree found detached, or on a branch other than `main`, with work in it is a STOP, not a
+  cleanup. Do not move refs, do not rewrite history, and do not discard the commits. Report the
+  branch, the commits, and the state, and let a human decide: moving commits onto `main` and
+  discarding work are both governed by `../sdkwork-specs/DESTRUCTIVE_OPERATION_SPEC.md` and
+  `../sdkwork-specs/ROLLBACK_RESTRICTION_SPEC.md`.
+
+Verification (from the repository root):
+
+```bash
+node ../sdkwork-specs/tools/audit-repository-baseline.mjs --root . --only branch-main
+node ../sdkwork-specs/tools/sync-agent-main-branch-standard.mjs --root . --check
+```
+
+The first fails when the current branch is anything other than `main`, and reports a detached HEAD
+as `detached`. The second fails when this block is out of date.
+<!-- /SDKWORK-MAIN-BRANCH-STANDARD: v1 -->
+
+<!-- SDKWORK-DESTRUCTIVE-OPERATION-STANDARD: v1 -->
+## Destructive Operation Safety
+
+Authority: `../sdkwork-specs/DESTRUCTIVE_OPERATION_SPEC.md`.
+
+Deletion must be explicit, enumerated, and reviewable. Deleting by pattern instead of by named
+path is forbidden. Wildcards are for read-only commands only.
+
+- `git rm -r`, `git rm` over a directory or pattern, and `git clean -f`/`-fd`/`-fdx` are
+  FORBIDDEN. A recursive `git rm` stages many deletions in one index transaction; if the process
+  is interrupted (SIGTERM, timeout, sandbox kill, crash) entries are already gone from disk while
+  the index is only half-written, which is silent non-atomic mass data loss.
+- Delete tracked files with `rm <exact/path>` on each named path, let `git status --short`
+  record the `D` entries, then stage only the enumerated paths. Commit the deletion separately
+  from functional changes.
+- Shell and script deletion by wildcard is FORBIDDEN: `rm -rf`/`rm -r`/`rm -f` with
+  `*`/`**`/`?`/`[...]`/brace expansion, `find ... -delete`, `find ... -exec rm`,
+  `find ... | xargs rm`, `for f in *; do rm ...`, `del /S /Q`, `rd /S /Q`,
+  `Remove-Item -Recurse -Force` on a glob, `shutil.rmtree`, `fs.rm(dir, { recursive: true })`,
+  and `rimraf` over a glob.
+- A deletion MUST NOT be combined in one shell invocation with a build, install, network, or
+  publish step, and MUST NOT derive its targets from an unvalidated argument, environment
+  variable, or configuration value.
+- Permitted narrow deletion: `rm <exact/path>`; a short literal path list owned by the tool that
+  declares it; the module's own generated artifacts through its owning tool
+  (`pnpm clean`, `cargo clean`) per `CODE_STYLE_SPEC.md` §7; and
+  `git restore --worktree --source=HEAD -- <exact paths>`.
+- Required sequence before any deletion: enumerate exact paths; confirm every path resolves inside
+  the active repository or module root; classify tracked/generated/cached/unknown; prefer `rm`
+  plus tracked `git status`; delete in batches of 20 or fewer with a status check between
+  batches; report the removed paths and the authorizing decision.
+- Request explicit human confirmation before deleting any git-tracked path, any directory tree,
+  any path resolving outside the active repository root, or more than 20 paths.
+- Recovery after an accidental mass deletion: clear a stale `.git/index.lock`, write the path
+  list to a file INSIDE the repository (never `/tmp` on Windows, where the Git Bash path space
+  and the native tool path space disagree), and run a single
+  `git restore --worktree --pathspec-from-file=<repo-relative-list>`. Never loop one
+  version-control call per path; the same termination cause interrupts the loop part-way.
+
+Verification (from the repository root):
+
+```bash
+node ../sdkwork-specs/tools/sync-agent-destructive-operation-standard.mjs --root . --check
+```
+<!-- /SDKWORK-DESTRUCTIVE-OPERATION-STANDARD: v1 -->
+
+<!-- SDKWORK-ROLLBACK-RESTRICTION-STANDARD: v1 -->
+## Rollback Restriction And Fix-Forward Discipline
+
+Authority: `../sdkwork-specs/ROLLBACK_RESTRICTION_SPEC.md`.
+
+Errors are fixed forward. Version-control history is never rewound to make an error disappear.
+
+- A rollback is any operation that moves a ref, resets the index or the working tree to an earlier
+  state, discards uncommitted or committed work, or rewrites published history. It is FORBIDDEN as
+  the remedy for a defect — a build failure, a type error, a lint failure, a failing test, a merge
+  conflict, a runtime regression, a bad refactor, or an unclear diff. Repair forward instead, by
+  adding, editing, or restoring content through a new commit.
+- FORBIDDEN by an agent or a human-issued command: `git reset --hard` in any form;
+  `git reset --merge`/`--keep`; `git reset <ref>` that discards staged or working-tree content;
+  `git checkout -f`, `git switch -f`, `git restore --source=<ref> --worktree .`;
+  `git revert` as a reflex error remedy; `git stash drop`/`clear` and `git stash pop` over a
+  conflict; `git branch -D` on a branch with unmerged work; `git update-ref -d` and direct
+  `.git/refs/` edits; `git reflog expire`, `git gc --prune=now`, `git prune`;
+  `git commit --amend` over a pushed commit; `git rebase`, `git rebase -i`, `git rebase --onto`;
+  `git filter-branch`; `git push --force`, `git push --force-with-lease`, and
+  `git push --delete`.
+- A rollback is never inferred from context or tone. "Fix it", "it's broken", "this is a mess",
+  "start over", "just revert it", and "退回" are not rollback instructions. If the intent is
+  ambiguous, STOP and ask — including whether the instruction means to discard work or to restore
+  lost work, because that distinction decides the permissible operation.
+- Discarding work requires a separate, explicit, human-issued instruction that names the operation,
+  the target ref, the discarded span, and the reason, and that acknowledges the loss. The
+  authorization must be quoted in the commit message. A standing authorization is not accepted.
+- Recovery is ADDITIVE: `git restore --worktree --source=<ref> -- <exact paths>`, or
+  `git checkout <good-ref> --pathspec-from-file=<repo-relative-list>` with the list written inside
+  the repository. The pathspec must be an explicit enumerated list — never a directory, glob, brace
+  expansion, or the repository root — and a restore is never combined with a build, install,
+  publish, or commit step in the same shell invocation.
+- Before a bulk restore: commit any local modification as a checkpoint; create a backup branch AND a
+  tag AND a patch file and verify they point at the pre-restore state; produce a written
+  three-snapshot blob comparison (damaged revision vs its parent vs the candidate older snapshot)
+  that separates REPLACED files from files the damaged revision legitimately AUTHORED; restore the
+  relative complement, not the whole tree; and keep the files the damaged revision added.
+- Never treat a local tracking ref as evidence about a remote. Confirm with
+  `git ls-remote <remote> <branch>` and record the returned object id.
+- After a restore, verify by content hash rather than by reading files, re-run the gates that cover
+  the restored surface, and classify each remaining failure as caused-by-the-restore or
+  pre-existing. A pre-existing claim must be proven by showing the same failure at the prior
+  revision with `git show <ref>:<path>`, not reasoned about. Fix forward. Never un-restore.
+- Never bypass a hook, signature, or gate with `--force`, `--no-verify`, or `--no-gpg-sign` to
+  land a repair.
+
+Verification (from the repository root):
+
+```bash
+node ../sdkwork-specs/tools/sync-agent-rollback-restriction-standard.mjs --root . --check
+```
+<!-- /SDKWORK-ROLLBACK-RESTRICTION-STANDARD: v1 -->
+
+<!-- SDKWORK-NAMING-STANDARD: v1 -->
+## Rust Naming And Dependency Declaration
+
+Authority: `../sdkwork-specs/NAMING_SPEC.md` section 3.1 and section 3.2.
+
+Two identifier planes exist in every Rust crate and they MUST NOT be mixed: the package plane
+(Cargo, filesystem, lock file) uses kebab-case, and the crate plane (lib target, modules, source
+imports) uses snake_case.
+
+- `[package].name`, the crate directory, `[features]` keys, and `[[bin]].name` use kebab-case.
+- `[lib].name`, module files, module directories, and Rust imports use snake_case.
+- A crate whose `[package].name` contains a hyphen SHOULD declare `[lib].name` explicitly
+  (default: package name with every `-` replaced by `_`). A shorter lib name is allowed only
+  when declared explicitly and used consistently by every consumer.
+- Cargo dependency keys, `[workspace.dependencies]` keys, and `Cargo.lock` entries use the
+  dependency package name. Use `package = "..."` when an alias is required.
+- Every external crate referenced by `src/` MUST be declared in that crate's `[dependencies]`.
+  Test-only crates belong in `[dev-dependencies]`; `build.rs` crates belong in
+  `[build-dependencies]`.
+- Never delete a dependency line, and never demote one from `[dependencies]` to
+  `[dev-dependencies]`, while `src/` still imports it. Verify manifest cleanups with the
+  command below before committing them.
+- Regenerate and commit `Cargo.lock` in the same change as any dependency table edit.
+
+Verification:
+
+```bash
+node ../sdkwork-specs/tools/check-rust-crate-naming-standard.mjs --root .
+```
+<!-- /SDKWORK-NAMING-STANDARD: v1 -->
+
+<!-- SDKWORK-SDK-GENERATION-STANDARD: v1 -->
+## Generated SDK Output Is Generator-Owned
+
+Authority: `../sdkwork-specs/SDK_SPEC.md` and `../sdkwork-specs/SDK_WORKSPACE_GENERATION_SPEC.md`.
+
+Everything generated under `sdks/` — `generated/server-openapi/` trees, generated language
+workspaces, `dist/` build output, generated `sdkwork-sdk.json`, generated
+`.sdkwork/sdkwork-generator-*` reports, and standardizer-synced OpenAPI snapshots — is produced by
+the canonical SDK generator `../sdkwork-sdk-generator/bin/sdkgen.js` (`@sdkwork/sdk-generator`).
+
+- Do not hand-edit generated SDK files, including type definitions, dist bundles, and generated
+  package metadata. Manual edits are overwritten by the next generation run and break
+  reproducibility and contract audits.
+- When generated or compiled SDK output does not meet a contract or standard, fix the upstream
+  source — authored API contract, route manifest, OpenAPI authority, derived `*.sdkgen.*` input,
+  generator profile, or `custom/` runtime build scripts — then regenerate through the standard
+  generation command. Do not patch generated output in place.
+- Remove stale generated files by re-running the family generation command, which owns cleanup of
+  disappeared routes and models; do not hand-prune generated trees.
+- The only approved handwritten surfaces are `custom/` roots inside generated workspaces and
+  authored `composed/` facades outside `generated/server-openapi`.
+
+Verification:
+
+```bash
+node ../sdkwork-specs/tools/sync-agent-sdk-generation-standard.mjs --root . --check
+```
+<!-- /SDKWORK-SDK-GENERATION-STANDARD: v1 -->

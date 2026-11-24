@@ -1,0 +1,85 @@
+# Stocks Domain Architecture
+
+- Module: `sdkwork-stocks`
+- Database module: `stocks` (`stock_` prefix, PostgreSQL, authoritative server)
+- Owner: `stocks-platform`
+- Status: initialization schema (14 tables) + instrument/index/source seeds
+
+## Boundary
+
+`sdkwork-company` owns company identity, exchange listings, industries and tags.
+`sdkwork-stocks` owns everything that changes with the market: instruments, quotes,
+market capitalisation, corporate actions, indices, watchlists, alerts and data-source
+entitlements.
+
+Cross-module linkage is by stable identifier only:
+
+| Stocks column | Company-side origin |
+| --- | --- |
+| `stock_instrument.company_id` | `company_profile.id` |
+| `stock_instrument.listing_id` | `company_listing.id` |
+
+No foreign keys cross module schemas, so each module can be migrated, deployed and
+scaled independently. Company-side deletion never cascades into market history.
+
+## Tables
+
+| Table | Key invariants |
+| --- | --- |
+| `stock_instrument` | unique `(tenant_id, market_code, ticker, share_class)`; deterministic id `stock-instrument-<listing slug>` |
+| `stock_quote_daily` | unique `(tenant_id, instrument_id, trade_date)`; original bars never overwritten by adjusted values |
+| `stock_quote_snapshot` | one row per `(tenant_id, instrument_id)`; this is the authoritative live price and market cap |
+| `stock_market_cap_daily` | unique `(tenant_id, instrument_id, trade_date)`; share counts drive cap history |
+| `stock_corporate_action` | event rows only; ex-date drives adjustment-factor computation |
+| `stock_adjustment_factor` | unique `(tenant_id, instrument_id, trade_date)`; adjustment happens at query time |
+| `stock_index` / `stock_index_member` | index membership is effective-dated; a member may enter and leave repeatedly |
+| `stock_watchlist` | unique default list per `(tenant_id, owner_user_id)` via partial unique index |
+| `stock_watchlist_item` | unique `(tenant_id, watchlist_id, instrument_id)`; tenant and owner are re-checked on write |
+| `stock_alert_rule` | rules hang off a watchlist item; `cooldown_seconds` prevents alert storms |
+| `stock_quote_source` | unique `(tenant_id, provider, market_code, feed_type)`; entitlement tier and delay drive response metadata |
+| `stock_fx_rate` | unique `(tenant_id, base_currency, quote_currency, rate_date)`; used for cross-market cap normalization |
+| `stock_ingest_checkpoint` | unique `(tenant_id, source_id, dataset)`; cursor and health for every feed |
+
+## Units
+
+- Money: decimal string in minor units (`open_minor`, `total_market_cap_minor`), never float.
+- Percentage, turnover, weight, PE/PB: integer basis points (`change_bps`, `weight_bps`).
+- Quantity and price: decimal strings (`volume`, `rate_decimal`, `factor`).
+- Dates and timestamps: ISO-8601 text (`trade_date`, `as_of`, `listed_at`).
+
+Storing money as minor-unit decimals keeps JavaScript and Rust clients exact and avoids
+the rounding drift that floating-point market caps suffer at scale.
+
+## Ingestion
+
+```
+provider feed -> stock_quote_source (entitlement) -> stock_ingest_checkpoint (cursor)
+              -> stock_quote_daily / stock_quote_snapshot / stock_market_cap_daily
+              -> corporate actions -> adjustment factors
+```
+
+- Each dataset has its own checkpoint row; a failed feed never blocks another market.
+- Snapshots are upserted by `(tenant_id, instrument_id)`; daily bars by
+  `(tenant_id, instrument_id, trade_date)`.
+- Corporate actions invalidate adjustment factors from the ex-date forward; recomputation is
+  idempotent and bounded by `instrument_id`.
+
+## API surface (planned)
+
+- `/app/v3/api/stocks` — instrument search, quote snapshot, daily bars, indices, watchlists,
+  alert rules for signed-in users.
+- `/backend/v3/api/stocks` — source registry, ingestion health, entitlement administration.
+- `/open/v3/api/stocks` — licensed quote delivery; responses carry `delay_seconds` and
+  `entitlement_tier` so clients can label delayed data correctly.
+
+Company pages read quotes from this surface; the company module never proxies market data.
+
+## Commercial guardrails
+
+- Every response that carries prices reports the data source delay and entitlement tier.
+- Unlicensed feeds stay `status='disabled'`; enabling one is an audited backend operation.
+- Watchlists are tenant- and owner-scoped; cross-tenant reads are rejected at the service layer.
+- Market history is retained for 10 years; intraday minute bars are introduced later as a
+  partitioned migration once retention and licensing are settled.
+- `company_listing.market_cap_minor` is a directory snapshot only; live cap always comes from
+  `stock_quote_snapshot` or `stock_market_cap_daily`.

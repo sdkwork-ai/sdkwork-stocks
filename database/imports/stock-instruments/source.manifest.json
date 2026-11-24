@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "kind": "sdkwork.stocks.instrument-import",
+  "source": "../sdkwork-company/database/seeds/common/009_listed_company_listings.sql",
+  "snapshot": "2026-11-02T00:00:00Z",
+  "instruments": 13989,
+  "byMarket": {
+    "CN_A": 5580,
+    "HK": 2780,
+    "US": 5629
+  },
+  "checksum": "sha256:8add2e100b8820f715d5df825b7ea578c79fcc93b1b3fa5a19ee3b0f3f77769c",
+  "generatedAt": "2026-11-24T19:28:46.609Z"
+}
