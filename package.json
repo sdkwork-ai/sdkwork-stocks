@@ -37,6 +37,7 @@
     "db:materialize:contract": "node ../sdkwork-specs/tools/materialize-database-contract-from-baseline.mjs --root . --baseline database/ddl/baseline/postgres/0001_stocks_baseline.sql --module-id stocks --owner stocks-platform --prefixes stock_",
     "db:seed:instruments:generate": "node tools/stock_instrument_seed_import.mjs",
     "db:seed:instruments:check": "node tools/stock_instrument_seed_import.mjs --check",
-    "test:contract:database": "node ../sdkwork-specs/tools/check-database-framework-standard.mjs --root ."
+    "test:contract:database": "node ../sdkwork-specs/tools/check-database-framework-standard.mjs --root .",
+    "test:contract:seeds": "node --test tests/contract/stocks-seeds.contract.test.mjs"
   }
 }
