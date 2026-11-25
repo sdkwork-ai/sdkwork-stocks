@@ -49,6 +49,7 @@
     "test:contract:seeds": "node --test tests/contract/stocks-seeds.contract.test.mjs",
     "test:contract:quotes": "node --test tests/contract/stock-quote-import.test.mjs",
     "test:contract:worker": "node --test tests/worker-loop.test.mjs",
+    "test:contract:iam": "node --test tests/iam-permissions.test.mjs",
     "db:quotes:worker": "node tools/stock_quote_refresh_worker.mjs",
     "db:quotes:worker:once": "node tools/stock_quote_refresh_worker.mjs --once"
   }
