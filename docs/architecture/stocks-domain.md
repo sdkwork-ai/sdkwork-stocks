@@ -143,13 +143,14 @@ Still planned:
 - alert-rule CRUD and reminder delivery;
 - `/backend/v3/api/stocks` — source registry, ingestion health, entitlement administration.
 
-### PC market browser
+### PC and H5 market browser
 
-`apps/sdkwork-stocks-pc` is no longer just a scaffold: it renders a dark
-market browser with market filter, ticker/ISIN search, quote table and a
-selected-instrument daily sparkline. Data flows only through
+`apps/sdkwork-stocks-pc` and `apps/sdkwork-stocks-h5` now render the same dark
+market browser (market filter, ticker/ISIN search, quote table, selected-
+instrument daily sparkline). Data flows only through
 `sdkwork-stocks-open-sdk` (`services/stocks.ts`); no raw HTTP or auth headers in
-components. Build/typecheck first build the linked SDK workspace package.
+components. Both surfaces build the linked SDK workspace package before
+typecheck/build and emit `dist/{standalone|cloud}/{dev|test|staging|demo|prod}`.
 
 ### Scheduled refresh
 

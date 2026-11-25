@@ -18,11 +18,20 @@ apps/sdkwork-stocks-h5/
   src/
     App.tsx
     main.tsx
+    pages/MarketPage.tsx
+    services/stocks.ts
+    styles.css
     index.css
     vite-env.d.ts
   tsconfig.json
   vite.config.ts
 ```
+
+The H5 market browser reuses the PC page/service and generated
+`sdkwork-stocks-open-sdk`; the responsive layout collapses to a single column and
+keeps the same market filter, search, quote table and daily sparkline. Build and
+typecheck first build the linked SDK workspace package. Base URL comes from
+`VITE_SDKWORK_STOCKS_APPLICATION_PUBLIC_HTTP_URL`.
 
 `src/` is the shell composition boundary. Add business pages, services, state, and workflow components under `packages/` when the first workflow is implemented. Do not grow business behavior in `App.tsx`.
 

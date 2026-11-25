@@ -44,12 +44,18 @@ importers:
 
   apps/sdkwork-stocks-h5:
     dependencies:
+      '@sdkwork/sdk-common':
+        specifier: workspace:*
+        version: link:../../../sdkwork-sdk-commons/sdkwork-sdk-common-typescript
       react:
         specifier: ^19.2.0
         version: 19.3.1
       react-dom:
         specifier: ^19.2.0
         version: 19.3.1(react@19.3.1)
+      sdkwork-stocks-open-sdk-generated-typescript:
+        specifier: workspace:*
+        version: link:../../sdks/sdkwork-stocks-open-sdk
     devDependencies:
       '@types/node':
         specifier: ^24.0.0
