@@ -15,7 +15,18 @@
       "containerImage": "sdkwork/stocks"
     }
   },
-  "backend": {},
+  "backend": {
+    "primaryLanguage": "rust",
+    "framework": "axum",
+    "appId": "sdkwork-stocks",
+    "serviceId": "sdkwork-stocks",
+    "owner": "sdkwork-stocks",
+    "domain": "market",
+    "capability": "stocks",
+    "apiAuthorities": [
+      "sdkwork-stocks-open-api"
+    ]
+  },
   "runtime": {
     "family": "web",
     "framework": "react",

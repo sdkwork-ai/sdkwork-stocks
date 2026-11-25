@@ -64,13 +64,26 @@ provider feed -> stock_quote_source (entitlement) -> stock_ingest_checkpoint (cu
 - Corporate actions invalidate adjustment factors from the ex-date forward; recomputation is
   idempotent and bounded by `instrument_id`.
 
-## API surface (planned)
+## API surface
 
-- `/app/v3/api/stocks` — instrument search, quote snapshot, daily bars, indices, watchlists,
-  alert rules for signed-in users.
+Public read surface is implemented in `crates/sdkwork-stocks-api` (axum + sqlx) with the
+authored contract at `apis/open-api/stocks/openapi.json`:
+
+| Endpoint | Purpose |
+| --- | --- |
+| `GET /open/v3/api/stocks/instruments` | instrument search by market/ticker/ISIN with offset pagination |
+| `GET /open/v3/api/stocks/instruments/{instrumentId}` | instrument master detail |
+| `GET /open/v3/api/stocks/quotes/snapshots?instrument_ids=...` | batch latest quote and market-cap snapshot (max 200 ids) |
+| `GET /open/v3/api/stocks/instruments/{instrumentId}/quotes/daily` | daily OHLC/change bars with from/to/limit |
+
+All responses use the SdkWork success envelope; errors are RFC 9457
+`application/problem+json`. The read surface is anonymous and license-labelled by the
+`stock_quote_source` entitlement record; it exposes no watchlist or user state yet.
+
+Still planned:
+
+- `/app/v3/api/stocks` — watchlists, alert rules, user-scoped quote lists.
 - `/backend/v3/api/stocks` — source registry, ingestion health, entitlement administration.
-- `/open/v3/api/stocks` — licensed quote delivery; responses carry `delay_seconds` and
-  `entitlement_tier` so clients can label delayed data correctly.
 
 Company pages read quotes from this surface; the company module never proxies market data.
 
