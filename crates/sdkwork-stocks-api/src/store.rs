@@ -575,6 +575,47 @@ impl StocksStore {
         Ok(affected > 0)
     }
 
+    pub async fn list_alert_events(
+        &self,
+        tenant_id: &str,
+        owner_user_id: &str,
+        status: Option<&str>,
+        limit: i64,
+    ) -> Result<Vec<Value>, sqlx::Error> {
+        sqlx::query_scalar::<_, Value>(
+            r#"
+            SELECT jsonb_build_object(
+                'id', id,
+                'ruleId', rule_id,
+                'instrumentId', instrument_id,
+                'ruleType', rule_type,
+                'thresholdBps', threshold_bps,
+                'thresholdMinor', threshold_minor,
+                'observedPriceMinor', observed_price_minor,
+                'observedChangeBps', observed_change_bps,
+                'observedVolume', observed_volume,
+                'message', message,
+                'channel', channel,
+                'status', status,
+                'triggeredAt', triggered_at,
+                'deliveredAt', delivered_at
+            )
+            FROM stock_alert_event
+            WHERE tenant_id = $1
+              AND owner_user_id = $2
+              AND ($3::text IS NULL OR status = $3)
+            ORDER BY triggered_at DESC, id
+            LIMIT $4
+            "#,
+        )
+        .bind(tenant_id)
+        .bind(owner_user_id)
+        .bind(status)
+        .bind(limit)
+        .fetch_all(&self.pool)
+        .await
+    }
+
     pub async fn list_daily_bars(
         &self,
         tenant_id: &str,

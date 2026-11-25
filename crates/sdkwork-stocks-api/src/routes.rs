@@ -76,6 +76,12 @@ pub struct UpdateAlertRuleBody {
     pub cooldown_seconds: Option<i32>,
 }
 
+#[derive(Debug, Deserialize)]
+pub struct AlertEventsQuery {
+    pub status: Option<String>,
+    pub limit: Option<i64>,
+}
+
 const ALERT_RULE_TYPES: [&str; 5] = [
     "price_above",
     "price_below",
@@ -118,6 +124,7 @@ pub fn build_router(state: AppState) -> Router {
             "/app/v3/api/stocks/alerts",
             get(list_alert_rules).post(create_alert_rule),
         )
+        .route("/app/v3/api/stocks/alerts/events", get(list_alert_events))
         .route(
             "/app/v3/api/stocks/alerts/{ruleId}",
             patch(update_alert_rule).delete(delete_alert_rule),
@@ -374,6 +381,33 @@ async fn list_alert_rules(
         .await?;
     let total = items.len() as i64;
     Ok(success_page(items, 1, total.max(1), total))
+}
+
+async fn list_alert_events(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    Query(params): Query<AlertEventsQuery>,
+) -> Result<Json<Value>, StocksApiError> {
+    let status = params
+        .status
+        .as_deref()
+        .map(str::trim)
+        .filter(|value| !value.is_empty());
+    if let Some(status) = status {
+        if !["pending", "delivered", "failed"].contains(&status) {
+            return Err(StocksApiError::BadRequest(
+                "status must be pending, delivered or failed".to_owned(),
+            ));
+        }
+    }
+    let limit = params.limit.unwrap_or(50).clamp(1, 200);
+    let subject = current_subject(&state, &headers).await?;
+    let items = state
+        .store
+        .list_alert_events(&subject.tenant_id, &subject.user_id, status, limit)
+        .await?;
+    let total = items.len() as i64;
+    Ok(success_page(items, 1, limit, total))
 }
 
 async fn create_alert_rule(

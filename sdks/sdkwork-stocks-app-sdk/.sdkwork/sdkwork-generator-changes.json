@@ -9,12 +9,10 @@
     "protocol": "http",
     "packageName": "@sdkwork/stocks-app-sdk"
   },
-  "changeFingerprint": "81cd63ad184e0b89bfdb1738fe5068972c9674733cfca8aec7abc440fc7c8587",
+  "changeFingerprint": "39753e2df40e7abc0ed4a8c2615d76fdb6aecd400034035829b2e22fe8859adc",
   "changes": {
     "createdGeneratedFiles": [
-      "src/types/stock-alert-rule-command.ts",
-      "src/types/stock-alert-rule-patch-command.ts",
-      "src/types/stock-alert-rule.ts"
+      "src/types/stock-alert-event.ts"
     ],
     "updatedGeneratedFiles": [
       "src/api/stocks.ts",
@@ -48,6 +46,9 @@
       "src/types/sdk-work-platform-error-code.ts",
       "src/types/sdk-work-resource-data.ts",
       "src/types/sdk-work-resource-response.ts",
+      "src/types/stock-alert-rule-command.ts",
+      "src/types/stock-alert-rule-patch-command.ts",
+      "src/types/stock-alert-rule.ts",
       "src/types/stock-watchlist-command.ts",
       "src/types/stock-watchlist-item-command.ts",
       "src/types/stock-watchlist-item.ts",
@@ -79,9 +80,7 @@
         "area": "models",
         "paths": [
           "src/types/index.ts",
-          "src/types/stock-alert-rule-command.ts",
-          "src/types/stock-alert-rule-patch-command.ts",
-          "src/types/stock-alert-rule.ts"
+          "src/types/stock-alert-event.ts"
         ]
       }
     ],

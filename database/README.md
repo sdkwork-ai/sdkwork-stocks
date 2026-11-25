@@ -7,13 +7,13 @@ Canonical lifecycle assets for `sdkwork-stocks` per `DATABASE_FRAMEWORK_SPEC.md`
 - databaseRole: `authoritative-server`
 - engine: `postgres`
 - tablePrefix: `stock_`
-- contract: `contract/schema.yaml` (14 tables, materialized from the baseline)
+- contract: `contract/schema.yaml` (15 tables, materialized from the baseline)
 
 ## Initialization state
 
 The module is in **initialization state** for greenfield deployments:
 
-1. **Baseline** — `database/ddl/baseline/postgres/0001_stocks_baseline.sql` is the authoritative DDL snapshot (14 tables, indexes, and no cross-module foreign keys).
+1. **Baseline** — `database/ddl/baseline/postgres/0001_stocks_baseline.sql` is the authoritative DDL snapshot (15 tables, indexes, and no cross-module foreign keys).
 2. **Migrations** — `database/migrations/postgres/` is reserved for post-GA incremental changes and is intentionally empty.
 3. **Seeds** — `003_stock_instruments.sql` is generated from the company listed directory; `001_stock_quote_sources.sql` and `002_stock_indices.sql` are authored. `database/seeds/seed.manifest.json` is the load order authority.
 4. **Drift** — run `pnpm db:drift:check` before release.
@@ -35,6 +35,7 @@ references and never joins across module schemas.
 | `stock_index` / `stock_index_member` | benchmark indices and constituents |
 | `stock_watchlist` / `stock_watchlist_item` | user watchlists and their instruments |
 | `stock_alert_rule` | price / change / volume alert rules |
+| `stock_alert_event` | triggered alert inbox/outbox rows with threshold, observed value, dedupe key and delivery status |
 | `stock_quote_source` | provider, delay, entitlement tier, license scope |
 | `stock_fx_rate` | FX rates used to normalize cross-market market caps |
 | `stock_ingest_checkpoint` | per-source ingestion cursor and health |
@@ -73,3 +74,4 @@ No legacy SQL was auto-imported. The baseline is the authoritative DDL for the i
 state; `migrations/` stays reserved for post-GA changes.
 
 Runtime services MUST create pools through `sdkwork-database-sqlx` and register `DefaultDatabaseModule` at bootstrap.
+

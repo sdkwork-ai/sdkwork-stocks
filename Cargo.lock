@@ -2120,6 +2120,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "sdkwork-stocks-alert-worker"
+version = "0.1.0"
+dependencies = [
+ "chrono",
+ "sqlx",
+ "tokio",
+ "tracing",
+ "tracing-subscriber",
+ "uuid",
+]
+
+[[package]]
 name = "sdkwork-stocks-api"
 version = "0.1.0"
 dependencies = [

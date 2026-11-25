@@ -682,6 +682,118 @@
         "x-sdkwork-standard-profile": "sdkwork-v3"
       }
     },
+    "/app/v3/api/stocks/alerts/events": {
+      "get": {
+        "tags": [
+          "stocks"
+        ],
+        "summary": "Stocks alerts.events.list",
+        "operationId": "alerts.events.list",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "pending",
+                "delivered",
+                "failed"
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SdkWorkListResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Problem detail",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Problem detail",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Problem detail",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Problem detail",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Problem detail",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "AuthToken": [],
+            "AccessToken": []
+          }
+        ],
+        "x-sdkwork-owner": "sdkwork-stocks",
+        "x-sdkwork-api-authority": "sdkwork-stocks-app-api",
+        "x-sdkwork-domain": "stocks",
+        "x-sdkwork-resource": "alerts",
+        "x-sdkwork-public": false,
+        "x-sdkwork-auth-mode": "dual-token",
+        "x-sdkwork-request-context": "WebRequestContext",
+        "x-sdkwork-api-surface": "app-api",
+        "x-sdkwork-standard-profile": "sdkwork-v3"
+      }
+    },
     "/app/v3/api/stocks/alerts/{ruleId}": {
       "patch": {
         "tags": [
@@ -1338,6 +1450,93 @@
             "type": "integer",
             "minimum": 60,
             "maximum": 86400
+          }
+        }
+      },
+      "StockAlertEvent": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "ruleId",
+          "instrumentId",
+          "ruleType",
+          "message",
+          "channel",
+          "status",
+          "triggeredAt"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "ruleId": {
+            "type": "string"
+          },
+          "instrumentId": {
+            "type": "string"
+          },
+          "ruleType": {
+            "type": "string"
+          },
+          "thresholdBps": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "thresholdMinor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "observedPriceMinor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "observedChangeBps": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "observedVolume": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "channel": {
+            "type": "string",
+            "enum": [
+              "inbox",
+              "email"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "delivered",
+              "failed"
+            ]
+          },
+          "triggeredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "deliveredAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
           }
         }
       }

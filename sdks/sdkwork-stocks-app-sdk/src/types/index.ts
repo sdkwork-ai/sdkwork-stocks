@@ -14,3 +14,4 @@ export type { StockWatchlistItemCommand } from './stock-watchlist-item-command';
 export type { StockAlertRule } from './stock-alert-rule';
 export type { StockAlertRuleCommand } from './stock-alert-rule-command';
 export type { StockAlertRulePatchCommand } from './stock-alert-rule-patch-command';
+export type { StockAlertEvent } from './stock-alert-event';

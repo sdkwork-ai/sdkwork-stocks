@@ -94,13 +94,20 @@ Authenticated app surface (`apis/app-api/stocks/openapi.json`, dual-token
 | `POST /app/v3/api/stocks/alerts` | create a price/change/volume rule (201) |
 | `PATCH /app/v3/api/stocks/alerts/{ruleId}` | enable/disable or retune a rule |
 | `DELETE /app/v3/api/stocks/alerts/{ruleId}` | delete a rule (204) |
+| `GET /app/v3/api/stocks/alerts/events` | triggered alert inbox (`pending`/`delivered`/`failed`, limit 200) |
 
 Alert rule types: `price_above`, `price_below`, `change_above`, `change_below`,
 `volume_spike`; price rules require a minor-unit `thresholdMinor`, change rules
 require `thresholdBps` (1–100000), cooldown is 60–86400 seconds. Every watchlist
 and alert query is scoped by the IAM tenant and owner user; cross-user or
-cross-tenant access returns 404. Rule evaluation and reminder delivery are not
-implemented yet — `last_triggered_at` exists for the future dispatcher.
+cross-tenant access returns 404. Rule evaluation runs in `crates/sdkwork-stocks-alert-worker`:
+`cargo run -p sdkwork-stocks-alert-worker -- --once` evaluates enabled rules
+against `stock_quote_snapshot`, writes a deduplicated `pending` row to
+`stock_alert_event`, and advances `last_triggered_at`; `--interval-seconds 60`
+runs it continuously. Price and change rules are supported; `volume_spike`
+needs a rolling-volume baseline and is reported as unsupported rather than
+false-firing. Channel delivery (email/webhook) and the inbox-to-user
+notification bridge are still pending.
 
 The generated TypeScript families live in
 `sdks/sdkwork-stocks-open-sdk` (public) and `sdks/sdkwork-stocks-app-sdk`

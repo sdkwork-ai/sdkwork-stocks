@@ -210,6 +210,34 @@ CREATE TABLE IF NOT EXISTS stock_alert_rule (
     updated_at TEXT NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS stock_alert_event (
+    id TEXT PRIMARY KEY,
+    tenant_id TEXT NOT NULL,
+    rule_id TEXT NOT NULL REFERENCES stock_alert_rule(id) ON DELETE CASCADE,
+    owner_user_id TEXT NOT NULL,
+    instrument_id TEXT NOT NULL,
+    rule_type TEXT NOT NULL,
+    threshold_bps INTEGER,
+    threshold_minor TEXT,
+    observed_price_minor TEXT,
+    observed_change_bps INTEGER,
+    observed_volume TEXT,
+    message TEXT NOT NULL,
+    channel TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'pending',
+    trigger_key TEXT NOT NULL,
+    triggered_at TEXT NOT NULL,
+    delivered_at TEXT,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    UNIQUE (tenant_id, rule_id, trigger_key)
+);
+
+CREATE INDEX IF NOT EXISTS idx_stock_alert_event_owner_time
+    ON stock_alert_event (tenant_id, owner_user_id, triggered_at DESC);
+CREATE INDEX IF NOT EXISTS idx_stock_alert_event_status_time
+    ON stock_alert_event (tenant_id, status, triggered_at DESC);
+
 CREATE TABLE IF NOT EXISTS stock_quote_source (
     id TEXT PRIMARY KEY,
     tenant_id TEXT NOT NULL,

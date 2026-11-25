@@ -252,6 +252,40 @@ async fn watchlists_are_owner_and_tenant_scoped() {
         .expect("owned alert rule");
     assert_eq!(updated["enabled"], false);
     assert_eq!(updated["cooldownSeconds"], 600);
+    sqlx::raw_sql(sqlx::AssertSqlSafe(
+        r#"
+        INSERT INTO stock_alert_event
+            (id, tenant_id, rule_id, owner_user_id, instrument_id, rule_type,
+             threshold_minor, observed_price_minor, message, channel, status,
+             trigger_key, triggered_at, created_at, updated_at)
+        VALUES
+            ('event-1', '100001', 'alert-rule-1', 'user-a', 'instrument-1', 'price_above',
+             '150000', '151000', '600001 price_above threshold=150000 observed=151000',
+             'inbox', 'pending', 'price_above:2026-11-25', '2026-11-25T03:00:00Z',
+             '2026-11-25T03:00:00Z', '2026-11-25T03:00:00Z');
+        "#,
+    ))
+    .execute(store.pool())
+    .await
+    .expect("seed alert event");
+    let events = store
+        .list_alert_events("100001", "user-a", Some("pending"), 50)
+        .await
+        .expect("list alert events");
+    assert_eq!(events.len(), 1);
+    assert_eq!(events[0]["instrumentId"], "instrument-1");
+    assert_eq!(events[0]["observedPriceMinor"], "151000");
+    assert!(store
+        .list_alert_events("100001", "user-b", Some("pending"), 50)
+        .await
+        .expect("cross-user events")
+        .is_empty());
+    assert!(store
+        .list_alert_events("100001", "user-a", Some("delivered"), 50)
+        .await
+        .expect("filtered events")
+        .is_empty());
+
     assert!(!store
         .delete_alert_rule("100001", "user-b", "alert-rule-1")
         .await
