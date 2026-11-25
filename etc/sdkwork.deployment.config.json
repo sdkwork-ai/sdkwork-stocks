@@ -7,12 +7,36 @@
     "standalone.development": {
       "config": "topology/standalone.development.env"
     },
+    "standalone.test": {
+      "config": "topology/standalone.test.env"
+    },
+    "standalone.staging": {
+      "config": "topology/standalone.staging.env"
+    },
+    "standalone.production": {
+      "config": "topology/standalone.production.env"
+    },
+    "standalone.demo": {
+      "config": "topology/standalone.demo.env"
+    },
     "cloud.development": {
       "config": "topology/cloud.development.env"
+    },
+    "cloud.test": {
+      "config": "topology/cloud.test.env"
+    },
+    "cloud.staging": {
+      "config": "topology/cloud.staging.env"
+    },
+    "cloud.production": {
+      "config": "topology/cloud.production.env"
+    },
+    "cloud.demo": {
+      "config": "topology/cloud.demo.env"
     }
   },
   "metadata": {
-    "status": "scaffold",
-    "note": "Browser-only scaffold. Add API, database, and deployment profiles when a runtime is introduced."
+    "status": "configured",
+    "note": "Rust HTTP gateway, database, IAM and worker runtime profiles."
   }
 }

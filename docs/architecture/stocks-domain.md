@@ -156,9 +156,18 @@ node tools/stock_quote_refresh_worker.mjs --interval-seconds 30 --max-backoff-se
 ```
 
 The alert evaluator/delivery loop is the separate Rust
-`sdkwork-stocks-alert-worker` binary. Deployment topology and gateway wiring are
-still pending; both workers currently run as host processes under the operator's
-scheduler.
+`sdkwork-stocks-alert-worker` binary. Both workers currently run as host
+processes under the operator's scheduler.
+
+### Deployment topology
+
+`specs/topology.spec.json` + `etc/topology/{standalone,cloud}.{development,test,staging,demo,production}.env`
+declare the gateway bind (`SDKWORK_STOCKS_APPLICATION_PUBLIC_INGRESS_BIND`,
+default `127.0.0.1:18083`), database, IAM and CORS profiles.
+`crates/sdkwork-api-stocks-standalone-gateway` boots `assemble_api_router`,
+mounts `/healthz` and serves the 14-route API. `bin/` provides the standard
+module entrypoints; container/image wiring is still a fail-fast hook. Verify with
+`pnpm topology:validate` and `node ../sdkwork-specs/tools/check-module-bin.mjs --root .`.
 
 Company pages read quotes from this surface; the company module never proxies market data.
 

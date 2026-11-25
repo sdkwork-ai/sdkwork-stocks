@@ -2057,6 +2057,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "sdkwork-api-stocks-standalone-gateway"
+version = "0.1.0"
+dependencies = [
+ "axum",
+ "sdkwork-api-stocks-assembly",
+ "sdkwork-web-bootstrap",
+ "tokio",
+ "tracing",
+ "tracing-subscriber",
+]
+
+[[package]]
 name = "sdkwork-database-config"
 version = "0.1.0"
 dependencies = [

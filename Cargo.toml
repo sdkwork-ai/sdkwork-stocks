@@ -6,6 +6,7 @@ members = [
     "crates/sdkwork-routes-stocks-app-api",
     "crates/sdkwork-api-stocks-assembly",
     "crates/sdkwork-stocks-http-host",
+    "crates/sdkwork-api-stocks-standalone-gateway",
 ]
 resolver = "2"
 
