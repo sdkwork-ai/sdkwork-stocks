@@ -125,6 +125,23 @@ Still planned:
 - alert-rule CRUD and reminder delivery;
 - `/backend/v3/api/stocks` — source registry, ingestion health, entitlement administration.
 
+### Scheduled refresh
+
+`tools/stock_quote_refresh_worker.mjs` wraps the quote importer with a fixed
+interval, bounded failure backoff, `SIGINT`/`SIGTERM` cancellation and structured
+pass logs:
+
+```bash
+pnpm db:quotes:worker:once          # one refresh pass
+pnpm db:quotes:worker               # every 60s
+node tools/stock_quote_refresh_worker.mjs --interval-seconds 30 --max-backoff-seconds 300
+```
+
+The alert evaluator/delivery loop is the separate Rust
+`sdkwork-stocks-alert-worker` binary. Deployment topology and gateway wiring are
+still pending; both workers currently run as host processes under the operator's
+scheduler.
+
 Company pages read quotes from this surface; the company module never proxies market data.
 
 ## Quote ingestion (initial)

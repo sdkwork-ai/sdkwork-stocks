@@ -55,6 +55,8 @@ references and never joins across module schemas.
 
 ```bash
 pnpm run db:validate
+pnpm run db:quotes:worker:once
+pnpm run db:quotes:worker
 pnpm run db:materialize:contract
 pnpm run db:seed:instruments:check
 pnpm run db:quotes:check          # fixture mapping, no network
