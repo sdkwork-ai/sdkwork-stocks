@@ -74,6 +74,23 @@ provider feed -> stock_quote_source (entitlement) -> stock_ingest_checkpoint (cu
 
 Company pages read quotes from this surface; the company module never proxies market data.
 
+## Quote ingestion (initial)
+
+`tools/stock_quote_import.mjs` refreshes the public Eastmoney quote endpoint into
+`stock_quote_snapshot`, `stock_quote_daily`, `stock_market_cap_daily` and
+`stock_ingest_checkpoint`. It is deliberately a CLI, not a service:
+
+- The instrument universe is read from the generated `stock_instrument` seed, so quote
+  identifiers cannot drift from the company listing directory.
+- Money is converted from major units to minor-unit decimals; percent fields become basis
+  points; PE/PB are dimensionless ratios stored as `ratio * 10000`.
+- `trade_date` is resolved from the quote timestamp in the market timezone (Shanghai,
+  Hong Kong, New York), so a US after-hours quote cannot leak into the next day's A-share bar.
+- Quotes without a last price (`f2 = "-"`) are skipped and reported; the tool never invents
+  a price from the previous close.
+- Output SQL is idempotent and is not committed; `--emit-sql` writes it to `.cache/`, and
+  `--apply` upserts it through PostgreSQL.
+
 ## Commercial guardrails
 
 - Every response that carries prices reports the data source delay and entitlement tier.

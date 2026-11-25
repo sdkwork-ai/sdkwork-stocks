@@ -9,6 +9,15 @@ Canonical lifecycle assets for `sdkwork-stocks` per `DATABASE_FRAMEWORK_SPEC.md`
 - tablePrefix: `stock_`
 - contract: `contract/schema.yaml` (14 tables, materialized from the baseline)
 
+## Initialization state
+
+The module is in **initialization state** for greenfield deployments:
+
+1. **Baseline** — `database/ddl/baseline/postgres/0001_stocks_baseline.sql` is the authoritative DDL snapshot (14 tables, indexes, and no cross-module foreign keys).
+2. **Migrations** — `database/migrations/postgres/` is reserved for post-GA incremental changes and is intentionally empty.
+3. **Seeds** — `003_stock_instruments.sql` is generated from the company listed directory; `001_stock_quote_sources.sql` and `002_stock_indices.sql` are authored. `database/seeds/seed.manifest.json` is the load order authority.
+4. **Drift** — run `pnpm db:drift:check` before release.
+
 ## Domain boundary
 
 The stocks module owns market data only. Company identity, listings, industries and tags belong
@@ -46,6 +55,10 @@ references and never joins across module schemas.
 ```bash
 pnpm run db:validate
 pnpm run db:materialize:contract
+pnpm run db:seed:instruments:check
+pnpm run db:quotes:check          # fixture mapping, no network
+pnpm run db:quotes:snapshot      # fetch Eastmoney quotes -> .cache/stock-quotes.sql
+pnpm run db:quotes:apply         # fetch + upsert snapshots/daily bars/market caps via pg
 pnpm run db:plan
 pnpm run db:init
 pnpm run db:migrate
