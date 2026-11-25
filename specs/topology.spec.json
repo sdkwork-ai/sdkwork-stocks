@@ -1,0 +1,482 @@
+{
+  "schemaVersion": 5,
+  "kind": "sdkwork.app.topology",
+  "appId": "sdkwork-stocks",
+  "applicationCode": "stocks",
+  "archetype": "application-http-gateway",
+  "profileRoot": "etc/topology",
+  "profilePattern": "{deploymentProfile}.{environment}.env",
+  "vocabulary": {
+    "environment": {
+      "allowed": [
+        "development",
+        "test",
+        "staging",
+        "production",
+        "demo"
+      ]
+    },
+    "deploymentProfile": {
+      "allowed": [
+        "standalone",
+        "cloud"
+      ]
+    }
+  },
+  "defaults": {
+    "developmentProfileId": "standalone.development",
+    "productionProfileId": "cloud.production",
+    "desktopBuildProfileId": "standalone.production",
+    "gatewayBind": "127.0.0.1:3900"
+  },
+  "profileFiles": {
+    "standalone.development": "etc/topology/standalone.development.env",
+    "standalone.test": "etc/topology/standalone.test.env",
+    "standalone.staging": "etc/topology/standalone.staging.env",
+    "standalone.production": "etc/topology/standalone.production.env",
+    "standalone.demo": "etc/topology/standalone.demo.env",
+    "cloud.development": "etc/topology/cloud.development.env",
+    "cloud.test": "etc/topology/cloud.test.env",
+    "cloud.staging": "etc/topology/cloud.staging.env",
+    "cloud.production": "etc/topology/cloud.production.env",
+    "cloud.demo": "etc/topology/cloud.demo.env"
+  },
+  "envKeys": {
+    "environment": "SDKWORK_STOCKS_ENVIRONMENT",
+    "profileId": "SDKWORK_STOCKS_PROFILE_ID",
+    "standaloneGatewayBind": "SDKWORK_STOCKS_APPLICATION_PUBLIC_INGRESS_BIND",
+    "clientApiGatewayBaseUrl": "VITE_SDKWORK_STOCKS_PLATFORM_API_GATEWAY_HTTP_URL",
+    "apiGatewayBaseUrl": "SDKWORK_STOCKS_PLATFORM_API_GATEWAY_HTTP_URL",
+    "deploymentProfile": "SDKWORK_STOCKS_DEPLOYMENT_PROFILE",
+    "clientDeploymentProfile": "VITE_SDKWORK_STOCKS_DEPLOYMENT_PROFILE"
+  },
+  "surfaces": {
+    "application.public-ingress": {
+      "connectivityPlane": "application",
+      "protocols": [
+        "http"
+      ],
+      "bindEnv": "SDKWORK_STOCKS_APPLICATION_PUBLIC_INGRESS_BIND",
+      "httpUrlEnv": "SDKWORK_STOCKS_APPLICATION_PUBLIC_HTTP_URL",
+      "clientHttpEnv": "VITE_SDKWORK_STOCKS_APPLICATION_PUBLIC_HTTP_URL"
+    },
+    "platform.api-gateway": {
+      "connectivityPlane": "platform",
+      "protocols": [
+        "http"
+      ],
+      "httpUrlEnv": "SDKWORK_STOCKS_PLATFORM_API_GATEWAY_HTTP_URL",
+      "clientHttpEnv": "VITE_SDKWORK_STOCKS_PLATFORM_API_GATEWAY_HTTP_URL"
+    }
+  },
+  "cloudPublicHosts": {
+    "application.public-ingress": {
+      "httpHost": "stocks.sdkwork.com",
+      "environments": {
+        "development": {
+          "httpHosts": [
+            "stocks-dev.sdkwork.com",
+            "stocks-dev.birdcoder.com",
+            "stocks-dev.dtupay.com",
+            "stocks-dev.noaper.com",
+            "stocks-dev.sdkwork.cn",
+            "stocks-dev.birdcoder.cn",
+            "stocks-dev.dtupay.cn",
+            "stocks-dev.noaper.cn",
+            "stocks-dev.skubc.com",
+            "stocks-dev.skubc.cn",
+            "stocks-dev.zowalk.com",
+            "stocks-dev.zowalk.cn",
+            "stocks-dev.offer86.com",
+            "stocks-dev.offer86.cn",
+            "stocks-dev.86offer.com",
+            "stocks-dev.86offer.cn"
+          ]
+        },
+        "test": {
+          "httpHosts": [
+            "stocks-test.sdkwork.com",
+            "stocks-test.birdcoder.com",
+            "stocks-test.dtupay.com",
+            "stocks-test.noaper.com",
+            "stocks-test.sdkwork.cn",
+            "stocks-test.birdcoder.cn",
+            "stocks-test.dtupay.cn",
+            "stocks-test.noaper.cn",
+            "stocks-test.skubc.com",
+            "stocks-test.skubc.cn",
+            "stocks-test.zowalk.com",
+            "stocks-test.zowalk.cn",
+            "stocks-test.offer86.com",
+            "stocks-test.offer86.cn",
+            "stocks-test.86offer.com",
+            "stocks-test.86offer.cn"
+          ]
+        },
+        "staging": {
+          "httpHosts": [
+            "stocks-staging.sdkwork.com",
+            "stocks-staging.birdcoder.com",
+            "stocks-staging.dtupay.com",
+            "stocks-staging.noaper.com",
+            "stocks-staging.sdkwork.cn",
+            "stocks-staging.birdcoder.cn",
+            "stocks-staging.dtupay.cn",
+            "stocks-staging.noaper.cn",
+            "stocks-staging.skubc.com",
+            "stocks-staging.skubc.cn",
+            "stocks-staging.zowalk.com",
+            "stocks-staging.zowalk.cn",
+            "stocks-staging.offer86.com",
+            "stocks-staging.offer86.cn",
+            "stocks-staging.86offer.com",
+            "stocks-staging.86offer.cn"
+          ]
+        },
+        "demo": {
+          "httpHosts": [
+            "stocks-demo.sdkwork.com",
+            "stocks-demo.birdcoder.com",
+            "stocks-demo.dtupay.com",
+            "stocks-demo.noaper.com",
+            "stocks-demo.sdkwork.cn",
+            "stocks-demo.birdcoder.cn",
+            "stocks-demo.dtupay.cn",
+            "stocks-demo.noaper.cn",
+            "stocks-demo.skubc.com",
+            "stocks-demo.skubc.cn",
+            "stocks-demo.zowalk.com",
+            "stocks-demo.zowalk.cn",
+            "stocks-demo.offer86.com",
+            "stocks-demo.offer86.cn",
+            "stocks-demo.86offer.com",
+            "stocks-demo.86offer.cn"
+          ]
+        }
+      },
+      "httpHosts": [
+        "stocks.sdkwork.com",
+        "stocks.birdcoder.com",
+        "stocks.dtupay.com",
+        "stocks.noaper.com",
+        "stocks.sdkwork.cn",
+        "stocks.birdcoder.cn",
+        "stocks.dtupay.cn",
+        "stocks.noaper.cn",
+        "stocks.skubc.com",
+        "stocks.skubc.cn",
+        "stocks.zowalk.com",
+        "stocks.zowalk.cn",
+        "stocks.offer86.com",
+        "stocks.offer86.cn",
+        "stocks.86offer.com",
+        "stocks.86offer.cn"
+      ]
+    },
+    "platform.api-gateway": {
+      "httpHost": "api.sdkwork.com",
+      "environments": {
+        "development": {
+          "httpHosts": [
+            "api-dev.sdkwork.com",
+            "api-dev.birdcoder.com",
+            "api-dev.dtupay.com",
+            "api-dev.noaper.com",
+            "api-dev.sdkwork.cn",
+            "api-dev.birdcoder.cn",
+            "api-dev.dtupay.cn",
+            "api-dev.noaper.cn",
+            "api-dev.skubc.com",
+            "api-dev.skubc.cn",
+            "api-dev.zowalk.com",
+            "api-dev.zowalk.cn",
+            "api-dev.offer86.com",
+            "api-dev.offer86.cn",
+            "api-dev.86offer.com",
+            "api-dev.86offer.cn"
+          ]
+        },
+        "test": {
+          "httpHosts": [
+            "api-test.sdkwork.com",
+            "api-test.birdcoder.com",
+            "api-test.dtupay.com",
+            "api-test.noaper.com",
+            "api-test.sdkwork.cn",
+            "api-test.birdcoder.cn",
+            "api-test.dtupay.cn",
+            "api-test.noaper.cn",
+            "api-test.skubc.com",
+            "api-test.skubc.cn",
+            "api-test.zowalk.com",
+            "api-test.zowalk.cn",
+            "api-test.offer86.com",
+            "api-test.offer86.cn",
+            "api-test.86offer.com",
+            "api-test.86offer.cn"
+          ]
+        },
+        "staging": {
+          "httpHosts": [
+            "api-staging.sdkwork.com",
+            "api-staging.birdcoder.com",
+            "api-staging.dtupay.com",
+            "api-staging.noaper.com",
+            "api-staging.sdkwork.cn",
+            "api-staging.birdcoder.cn",
+            "api-staging.dtupay.cn",
+            "api-staging.noaper.cn",
+            "api-staging.skubc.com",
+            "api-staging.skubc.cn",
+            "api-staging.zowalk.com",
+            "api-staging.zowalk.cn",
+            "api-staging.offer86.com",
+            "api-staging.offer86.cn",
+            "api-staging.86offer.com",
+            "api-staging.86offer.cn"
+          ]
+        },
+        "demo": {
+          "httpHosts": [
+            "api-demo.sdkwork.com",
+            "api-demo.birdcoder.com",
+            "api-demo.dtupay.com",
+            "api-demo.noaper.com",
+            "api-demo.sdkwork.cn",
+            "api-demo.birdcoder.cn",
+            "api-demo.dtupay.cn",
+            "api-demo.noaper.cn",
+            "api-demo.skubc.com",
+            "api-demo.skubc.cn",
+            "api-demo.zowalk.com",
+            "api-demo.zowalk.cn",
+            "api-demo.offer86.com",
+            "api-demo.offer86.cn",
+            "api-demo.86offer.com",
+            "api-demo.86offer.cn"
+          ]
+        }
+      },
+      "httpHosts": [
+        "api.sdkwork.com",
+        "api.birdcoder.com",
+        "api.dtupay.com",
+        "api.noaper.com",
+        "api.sdkwork.cn",
+        "api.birdcoder.cn",
+        "api.dtupay.cn",
+        "api.noaper.cn",
+        "api.skubc.com",
+        "api.skubc.cn",
+        "api.zowalk.com",
+        "api.zowalk.cn",
+        "api.offer86.com",
+        "api.offer86.cn",
+        "api.86offer.com",
+        "api.86offer.cn"
+      ]
+    }
+  },
+  "components": {
+    "applicationServer": {
+      "crate": "sdkwork-api-stocks-standalone-gateway",
+      "binary": "sdkwork-api-stocks-standalone-gateway"
+    }
+  },
+  "orchestration": {
+    "profiles": {
+      "standalone.development": {
+        "processes": [
+          {
+            "id": "application.public-ingress",
+            "crate": "sdkwork-api-stocks-standalone-gateway",
+            "binary": "sdkwork-api-stocks-standalone-gateway",
+            "required": true,
+            "role": "api-standalone-gateway"
+          },
+          {
+            "id": "pc-renderer",
+            "package": "sdkwork-stocks-pc-react",
+            "script": "dev",
+            "required": true,
+            "role": "client"
+          }
+        ],
+        "healthSurfaces": [
+          "application.public-ingress"
+        ],
+        "browserDeliveries": []
+      },
+      "cloud.development": {
+        "processes": [],
+        "healthSurfaces": [
+          "application.public-ingress",
+          "platform.api-gateway"
+        ]
+      },
+      "cloud.production": {
+        "processes": [
+          {
+            "id": "application.public-ingress",
+            "crate": "sdkwork-api-stocks-standalone-gateway",
+            "binary": "sdkwork-api-stocks-standalone-gateway",
+            "required": true,
+            "role": "api-standalone-gateway"
+          },
+          {
+            "id": "pc-renderer",
+            "package": "sdkwork-stocks-pc-react",
+            "script": "dev",
+            "required": true,
+            "role": "client"
+          }
+        ],
+        "healthSurfaces": [
+          "application.public-ingress",
+          "platform.api-gateway"
+        ]
+      },
+      "standalone.production": {
+        "processes": [
+          {
+            "id": "application.public-ingress",
+            "crate": "sdkwork-api-stocks-standalone-gateway",
+            "binary": "sdkwork-api-stocks-standalone-gateway",
+            "required": true,
+            "role": "api-standalone-gateway"
+          },
+          {
+            "id": "pc-renderer",
+            "package": "sdkwork-stocks-pc-react",
+            "script": "dev",
+            "required": true,
+            "role": "client"
+          }
+        ],
+        "healthSurfaces": [
+          "application.public-ingress"
+        ],
+        "browserDeliveries": []
+      },
+      "standalone.test": {
+        "processes": [
+          {
+            "id": "application.public-ingress",
+            "crate": "sdkwork-api-stocks-standalone-gateway",
+            "binary": "sdkwork-api-stocks-standalone-gateway",
+            "required": true,
+            "role": "api-standalone-gateway"
+          },
+          {
+            "id": "pc-renderer",
+            "package": "sdkwork-stocks-pc-react",
+            "script": "dev",
+            "required": true,
+            "role": "client"
+          }
+        ],
+        "healthSurfaces": [
+          "application.public-ingress"
+        ],
+        "browserDeliveries": []
+      },
+      "standalone.staging": {
+        "processes": [
+          {
+            "id": "application.public-ingress",
+            "crate": "sdkwork-api-stocks-standalone-gateway",
+            "binary": "sdkwork-api-stocks-standalone-gateway",
+            "required": true,
+            "role": "api-standalone-gateway"
+          },
+          {
+            "id": "pc-renderer",
+            "package": "sdkwork-stocks-pc-react",
+            "script": "dev",
+            "required": true,
+            "role": "client"
+          }
+        ],
+        "healthSurfaces": [
+          "application.public-ingress"
+        ],
+        "browserDeliveries": []
+      },
+      "cloud.test": {
+        "processes": [],
+        "healthSurfaces": [
+          "application.public-ingress",
+          "platform.api-gateway"
+        ]
+      },
+      "cloud.staging": {
+        "processes": [
+          {
+            "id": "application.public-ingress",
+            "crate": "sdkwork-api-stocks-standalone-gateway",
+            "binary": "sdkwork-api-stocks-standalone-gateway",
+            "required": true,
+            "role": "api-standalone-gateway"
+          },
+          {
+            "id": "pc-renderer",
+            "package": "sdkwork-stocks-pc-react",
+            "script": "dev",
+            "required": true,
+            "role": "client"
+          }
+        ],
+        "healthSurfaces": [
+          "application.public-ingress",
+          "platform.api-gateway"
+        ]
+      },
+      "standalone.demo": {
+        "processes": [],
+        "healthSurfaces": [],
+        "browserDeliveries": []
+      },
+      "cloud.demo": {
+        "processes": [],
+        "healthSurfaces": []
+      }
+    }
+  },
+  "packaging": {
+    "cloudConfigFiles": [],
+    "targets": [
+      {
+        "id": "platform-config-bundle-tar-gz",
+        "profile": "platform-config-bundle",
+        "platform": "all",
+        "architecture": "all",
+        "formats": [
+          "tar.gz"
+        ],
+        "runner": "ubuntu-24.04",
+        "outputGlob": "dist/cloud-config/sdkwork-stocks-api-gateway-config-*.tar.gz"
+      }
+    ]
+  },
+  "retired": {
+    "envKeys": [
+      "SDKWORK_STOCKS_BIND_ADDRESS",
+      "SDKWORK_STOCKS_TOPOLOGY",
+      "VITE_STOCKS_TOPOLOGY",
+      "VITE_APP_API_BASE_URL",
+      "VITE_API_BASE_URL",
+      "SDKWORK_STOCKS_HOSTING",
+      "VITE_SDKWORK_STOCKS_HOSTING"
+    ],
+    "cliFlags": [
+      "--topology"
+    ],
+    "vocabulary": {
+      "hosting": [
+        "self-hosted",
+        "cloud-hosted"
+      ]
+    }
+  }
+}
+
