@@ -35,7 +35,7 @@ references and never joins across module schemas.
 | `stock_index` / `stock_index_member` | benchmark indices and constituents |
 | `stock_watchlist` / `stock_watchlist_item` | user watchlists and their instruments |
 | `stock_alert_rule` | price / change / volume alert rules |
-| `stock_alert_event` | triggered alert inbox/outbox rows with threshold, observed value, dedupe key and delivery status |
+| `stock_alert_event` | triggered alert inbox/outbox rows with threshold, observed value, dedupe key, delivery attempts/backoff/error and delivery status |
 | `stock_quote_source` | provider, delay, entitlement tier, license scope |
 | `stock_fx_rate` | FX rates used to normalize cross-market market caps |
 | `stock_ingest_checkpoint` | per-source ingestion cursor and health |

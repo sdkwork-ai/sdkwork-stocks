@@ -11,6 +11,8 @@ export interface StockAlertEvent {
   message: string;
   channel: 'inbox' | 'email';
   status: 'pending' | 'delivered' | 'failed';
+  deliveryAttempts?: number;
+  lastError?: string | null;
   triggeredAt: string;
   deliveredAt?: string | null;
 }

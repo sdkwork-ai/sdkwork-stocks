@@ -202,6 +202,8 @@ const schemas = {
       message: { type: "string" },
       channel: { type: "string", enum: ["inbox", "email"] },
       status: { type: "string", enum: ["pending", "delivered", "failed"] },
+      deliveryAttempts: { type: "integer", minimum: 0, maximum: 5 },
+      lastError: { type: ["string", "null"] },
       triggeredAt: { type: "string", format: "date-time" },
       deliveredAt: { type: ["string", "null"], format: "date-time" },
     },

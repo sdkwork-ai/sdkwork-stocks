@@ -597,6 +597,8 @@ impl StocksStore {
                 'message', message,
                 'channel', channel,
                 'status', status,
+                'deliveryAttempts', delivery_attempts,
+                'lastError', last_error,
                 'triggeredAt', triggered_at,
                 'deliveredAt', delivered_at
             )

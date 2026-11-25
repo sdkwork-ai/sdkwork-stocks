@@ -228,6 +228,9 @@ CREATE TABLE IF NOT EXISTS stock_alert_event (
     trigger_key TEXT NOT NULL,
     triggered_at TEXT NOT NULL,
     delivered_at TEXT,
+    delivery_attempts INTEGER NOT NULL DEFAULT 0,
+    next_attempt_at TEXT,
+    last_error TEXT,
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL,
     UNIQUE (tenant_id, rule_id, trigger_key)

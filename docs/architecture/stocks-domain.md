@@ -106,8 +106,14 @@ against `stock_quote_snapshot`, writes a deduplicated `pending` row to
 `stock_alert_event`, and advances `last_triggered_at`; `--interval-seconds 60`
 runs it continuously. Price and change rules are supported; `volume_spike`
 needs a rolling-volume baseline and is reported as unsupported rather than
-false-firing. Channel delivery (email/webhook) and the inbox-to-user
-notification bridge are still pending.
+false-firing.
+
+After evaluation, `deliver_once` marks `inbox` events `delivered` (the app reads
+them from `/alerts/events`) and sends other channels through
+`SDKWORK_STOCKS_ALERT_WEBHOOK_URL`. Webhook failures retry with bounded backoff
+(60/120/300/600/1800s) and become `failed` after five attempts; when no webhook
+is configured events stay `pending` with a diagnostic `last_error`. The
+inbox-to-user notification bridge is still pending.
 
 The generated TypeScript families live in
 `sdks/sdkwork-stocks-open-sdk` (public) and `sdks/sdkwork-stocks-app-sdk`

@@ -1,7 +1,7 @@
 use std::env;
 use std::time::Duration;
 
-use sdkwork_stocks_alert_worker::evaluate_once;
+use sdkwork_stocks_alert_worker::{deliver_once, evaluate_once};
 use sqlx::postgres::PgPoolOptions;
 use tracing_subscriber::EnvFilter;
 
@@ -55,6 +55,14 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             skipped_cooldown = report.skipped_cooldown,
             unsupported = report.unsupported,
             "stocks alert evaluation pass completed"
+        );
+        let delivery = deliver_once(&pool).await?;
+        tracing::info!(
+            delivered = delivery.delivered,
+            retried = delivery.retried,
+            failed = delivery.failed,
+            skipped = delivery.skipped,
+            "stocks alert delivery pass completed"
         );
         if interval == 0 {
             break;

@@ -2,7 +2,7 @@
 //!
 //! Requires `SDKWORK_DATABASE_TEST_POSTGRES_URL`; skips cleanly when unset.
 
-use sdkwork_stocks_alert_worker::evaluate_once;
+use sdkwork_stocks_alert_worker::{deliver_once, evaluate_once};
 use sqlx::postgres::PgPoolOptions;
 use sqlx::Row;
 
@@ -138,6 +138,21 @@ async fn worker_triggers_matching_rules_and_honors_cooldown() {
     .await
     .expect("last triggered");
     assert!(last_triggered.is_some());
+
+    let delivery = deliver_once(&pool).await.expect("first delivery");
+    assert_eq!(delivery.delivered, 2);
+    assert_eq!(delivery.retried, 0);
+    let delivered =
+        sqlx::query("SELECT status, delivered_at FROM stock_alert_event ORDER BY rule_type")
+            .fetch_all(&pool)
+            .await
+            .expect("delivered events");
+    assert!(delivered
+        .iter()
+        .all(|row| row.get::<String, _>("status") == "delivered"
+            && row.get::<Option<String>, _>("delivered_at").is_some()));
+    let second_delivery = deliver_once(&pool).await.expect("second delivery");
+    assert_eq!(second_delivery.delivered, 0);
 
     let second = evaluate_once(&pool).await.expect("second evaluation");
     assert_eq!(second.triggered, 0);

@@ -128,7 +128,7 @@
     },
     {
       "path": "src/types/stock-alert-event.ts",
-      "sha256": "17674c977e62fdc87ac05d8eaa8bddf940db0dfe4981dd0fddd808f2aadb1888"
+      "sha256": "9caf912157f9827d44cb8c64cd648c25f5d2f9e79dc79d008dddcdfcb8dd2a3d"
     },
     {
       "path": "src/types/stock-alert-rule-command.ts",
