@@ -9,14 +9,17 @@
     "dev:standalone": "pnpm --dir ../.. dev:standalone",
     "dev:cloud": "pnpm --dir ../.. dev:cloud",
     "stop": "pnpm --dir ../.. stop",
-    "build": "vite build",
+    "build": "pnpm build:sdk && vite build",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit",
-    "clean": "pnpm --dir ../.. clean"
+    "typecheck": "pnpm build:sdk && tsc --noEmit",
+    "clean": "pnpm --dir ../.. clean",
+    "build:sdk": "pnpm --dir ../../sdks/sdkwork-stocks-open-sdk build"
   },
   "dependencies": {
     "react": "^19.2.0",
-    "react-dom": "^19.2.0"
+    "react-dom": "^19.2.0",
+    "sdkwork-stocks-open-sdk-generated-typescript": "workspace:*",
+    "@sdkwork/sdk-common": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",

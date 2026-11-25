@@ -143,6 +143,14 @@ Still planned:
 - alert-rule CRUD and reminder delivery;
 - `/backend/v3/api/stocks` — source registry, ingestion health, entitlement administration.
 
+### PC market browser
+
+`apps/sdkwork-stocks-pc` is no longer just a scaffold: it renders a dark
+market browser with market filter, ticker/ISIN search, quote table and a
+selected-instrument daily sparkline. Data flows only through
+`sdkwork-stocks-open-sdk` (`services/stocks.ts`); no raw HTTP or auth headers in
+components. Build/typecheck first build the linked SDK workspace package.
+
 ### Scheduled refresh
 
 `tools/stock_quote_refresh_worker.mjs` wraps the quote importer with a fixed

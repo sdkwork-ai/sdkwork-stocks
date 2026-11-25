@@ -18,13 +18,23 @@ apps/sdkwork-stocks-pc/
   src/
     App.tsx
     main.tsx
+    pages/
+      MarketPage.tsx
+    services/
+      stocks.ts
+    styles.css
     index.css
     vite-env.d.ts
   tsconfig.json
   vite.config.ts
 ```
 
-`src/` is the shell composition boundary. Add business pages, services, state, and workflow components under `packages/` when the first workflow is implemented. Do not grow business behavior in `App.tsx`.
+`App.tsx` is the shell; `pages/MarketPage.tsx` owns the market browser UI and
+`services/stocks.ts` wraps the generated `sdkwork-stocks-open-sdk`. The SDK is a
+workspace dependency; `build:sdk` runs before `typecheck`/`build` so `dist/`
+exports exist. Base URL comes from
+`VITE_SDKWORK_STOCKS_APPLICATION_PUBLIC_HTTP_URL` (fallback
+`http://127.0.0.1:18083`). Output follows `dist/{standalone|cloud}/{dev|test|staging|demo|prod}`.
 
 `src/composition/components.ts` is the generated component registry. `src/composition/sdkClients.ts` constructs the selected TypeScript app SDK clients with one shared base URL and token manager. Per-component settings live in `config/components/<id>.json`.
 

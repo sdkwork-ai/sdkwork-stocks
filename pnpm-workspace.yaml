@@ -1,5 +1,6 @@
 packages:
   - "apps/*"
+  - "sdks/sdkwork-stocks-open-sdk"
   - "../sdkwork-sdk-commons/sdkwork-sdk-common-typescript"
   - "../sdkwork-utils/packages/sdkwork-utils-typescript"
 
@@ -21,3 +22,4 @@ catalog:
   vite: ^7.1.0
   vitest: ^3.2.0
   zod: ^3.25.0
+

@@ -1,3 +1,4 @@
+import { resolveBrowserDistOutDir } from "../../../sdkwork-specs/tools/browser-dist-layout.mjs";
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 
@@ -23,7 +24,7 @@ export default defineConfig({
     strictPort: true,
   },
   build: {
-    outDir: `dist/${deploymentProfile}/${environment}`,
+    outDir: resolveBrowserDistOutDir(environment, deploymentProfile),
     emptyOutDir: true,
     sourcemap: true,
   },
