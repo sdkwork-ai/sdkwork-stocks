@@ -176,8 +176,11 @@ processes under the operator's scheduler.
 declare the gateway bind (`SDKWORK_STOCKS_APPLICATION_PUBLIC_INGRESS_BIND`,
 default `127.0.0.1:18083`), database, IAM and CORS profiles.
 `crates/sdkwork-api-stocks-standalone-gateway` boots `assemble_api_router`,
-mounts `/healthz` and serves the 14-route API. `bin/` provides the standard
-module entrypoints; container/image wiring is still a fail-fast hook. Verify with
+mounts `/healthz` and serves the 14-route API. `bin/apps-build.sh` builds
+server/pc/h5; `bin/docker-image.sh build` builds the Linux release binary and
+packages it with `deployments/docker/Dockerfile` into
+`registry.sdkwork.com/apps/sdkwork-stocks-standalone:<version>`. App packaging
+and host deployment hooks remain fail-fast. Verify with
 `pnpm topology:validate` and `node ../sdkwork-specs/tools/check-module-bin.mjs --root .`.
 
 Company pages read quotes from this surface; the company module never proxies market data.

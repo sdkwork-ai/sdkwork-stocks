@@ -19,8 +19,12 @@ SDKWORK_CONFIG_ENV_SUBDIR="env"
 # ----------------------------------------------------------------------------
 sdkwork_image_build() {
   local ref="$1" tag="$2"
-  sdkwork_die "${SDKWORK_BIN_E_STATE}" \
-    "sdkwork-stocks has no canonical container build entrypoint wired yet; implement this hook against the repository's container build (MODULE_BIN_SPEC.md §4.1) before using bin/docker-image.sh build"
+  # Canonical runtime image: build the Linux release binary on the host/CI, then
+  # package it with deployments/docker/Dockerfile (build context = repo root).
+  # The multi-repo Rust workspace itself is intentionally not rebuilt inside the
+  # Dockerfile because it consumes sibling path dependencies.
+  sdkwork_local_run cargo build --release -p sdkwork-api-stocks-standalone-gateway
+  sdkwork_local_run docker build -f "deployments/docker/Dockerfile" -t "${ref}:${tag}" .
 }
 
 # ----------------------------------------------------------------------------
@@ -30,7 +34,13 @@ sdkwork_build_app() {
   local app_type="$1" environment="$2" profile="$3"
   case "${app_type}" in
     server)
-      sdkwork_local_run cargo build --release ;;
+      sdkwork_local_run cargo build --release -p sdkwork-api-stocks-standalone-gateway ;;
+    pc)
+      SDKWORK_ENVIRONMENT="${environment}" SDKWORK_DEPLOYMENT_PROFILE="${profile}" \
+        sdkwork_local_run pnpm --dir apps/sdkwork-stocks-pc build ;;
+    h5)
+      SDKWORK_ENVIRONMENT="${environment}" SDKWORK_DEPLOYMENT_PROFILE="${profile}" \
+        sdkwork_local_run pnpm --dir apps/sdkwork-stocks-h5 build ;;
     *)
       sdkwork_die "${SDKWORK_BIN_E_ENV}" \
         "app type '${app_type}' has no wired build for sdkwork-stocks; extend sdkwork_build_app with the repository's canonical runner (declared: ${SDKWORK_APP_TYPES})" ;;

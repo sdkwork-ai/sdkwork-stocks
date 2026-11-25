@@ -23,6 +23,7 @@ Flags: `--environment development|test|staging|demo|production` ·
 to `target/bin-evidence/evidence.log`. Run `bin/<script>.sh doctor` for the
 environment self-check.
 
-> Hooks marked "no canonical command wired yet" in `bin/lib/module.sh`
-> fail fast with guidance; wire them to the repository's canonical
-> build/package/deploy commands as they land (MODULE_BIN_SPEC.md §3).
+> `sdkwork_image_build` and `sdkwork_build_app` are wired (server/pc/h5).
+> `sdkwork_package_app`, host deployment and native installer hooks still fail
+> fast with guidance until the repository's canonical packaging/deploy commands
+> land (MODULE_BIN_SPEC.md §3).
