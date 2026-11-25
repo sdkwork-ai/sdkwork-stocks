@@ -80,6 +80,10 @@ All responses use the SdkWork success envelope; errors are RFC 9457
 `application/problem+json`. The read surface is anonymous and license-labelled by the
 `stock_quote_source` entitlement record; it exposes no watchlist or user state yet.
 
+The generated TypeScript family lives in `sdks/sdkwork-stocks-open-sdk`; regenerate it with
+`pnpm sdk:generate`, verify the OpenAPI authority with `pnpm sdk:check`, and run the SDK
+package's `bin/publish-core.mjs --action check|build` for runtime verification.
+
 Still planned:
 
 - `/app/v3/api/stocks` — watchlists, alert rules, user-scoped quote lists.

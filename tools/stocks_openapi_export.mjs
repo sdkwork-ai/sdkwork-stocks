@@ -288,7 +288,12 @@ const document = {
   servers: [{ url: "http://127.0.0.1:18083" }],
   tags: [{ name: "stocks", description: "Market data" }],
   paths,
-  components: { schemas },
+  components: {
+    schemas,
+    securitySchemes: {
+      ApiKey: { type: "apiKey", in: "header", name: "X-API-Key" },
+    },
+  },
   "x-sdkwork-owner": OWNER,
   "x-sdkwork-api-authority": AUTHORITY,
   "x-sdkwork-domain": DOMAIN,
