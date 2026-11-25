@@ -90,9 +90,19 @@ Authenticated app surface (`apis/app-api/stocks/openapi.json`, dual-token
 | `GET /app/v3/api/stocks/watchlists/{watchlistId}/items` | list items with instrument ticker/market |
 | `POST /app/v3/api/stocks/watchlists/{watchlistId}/items` | add/upsert an instrument with note |
 | `DELETE /app/v3/api/stocks/watchlists/{watchlistId}/items/{instrumentId}` | remove an item (204) |
+| `GET /app/v3/api/stocks/alerts` | list the caller's alert rules with instrument ticker |
+| `POST /app/v3/api/stocks/alerts` | create a price/change/volume rule (201) |
+| `PATCH /app/v3/api/stocks/alerts/{ruleId}` | enable/disable or retune a rule |
+| `DELETE /app/v3/api/stocks/alerts/{ruleId}` | delete a rule (204) |
 
-Every watchlist query is scoped by the IAM tenant and owner user; cross-user or
-cross-tenant access returns 404. The generated TypeScript families live in
+Alert rule types: `price_above`, `price_below`, `change_above`, `change_below`,
+`volume_spike`; price rules require a minor-unit `thresholdMinor`, change rules
+require `thresholdBps` (1–100000), cooldown is 60–86400 seconds. Every watchlist
+and alert query is scoped by the IAM tenant and owner user; cross-user or
+cross-tenant access returns 404. Rule evaluation and reminder delivery are not
+implemented yet — `last_triggered_at` exists for the future dispatcher.
+
+The generated TypeScript families live in
 `sdks/sdkwork-stocks-open-sdk` (public) and `sdks/sdkwork-stocks-app-sdk`
 (authenticated); regenerate both with `pnpm sdk:generate`, verify with `pnpm sdk:check`,
 and run each SDK package's `bin/publish-core.mjs --action check|build`.

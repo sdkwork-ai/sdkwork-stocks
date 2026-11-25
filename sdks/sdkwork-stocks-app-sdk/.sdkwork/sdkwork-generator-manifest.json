@@ -64,7 +64,7 @@
     },
     {
       "path": "src/api/stocks.ts",
-      "sha256": "e1fc20beeb060db860d3e504e8e0bc25f0e64488defcf3022fe1b1205003935e"
+      "sha256": "1e8b065811d95f60f45e98f8db60d5f97c71b742fbd80cfe6c7e8751c04a48e5"
     },
     {
       "path": "src/auth/index.ts",
@@ -92,7 +92,7 @@
     },
     {
       "path": "src/types/index.ts",
-      "sha256": "90da9b6d5564ebc536fdc483fe589af184d858aab03cae5a7ccc0c36a9ef1601"
+      "sha256": "2373401df5d93e9b8c4f8198e0d70e8fbaea33429605354ea9c7dc7c1cf15c91"
     },
     {
       "path": "src/types/page-info.ts",
@@ -125,6 +125,18 @@
     {
       "path": "src/types/sdk-work-resource-response.ts",
       "sha256": "f41a11242a21befc9ab84d4ec376bf9c23c24b4daa17c0472ceb84a25e7f1617"
+    },
+    {
+      "path": "src/types/stock-alert-rule-command.ts",
+      "sha256": "f4ea4cea6c3d6f715866caa90d6c985ed3fa1405061c70ad981014a039db0592"
+    },
+    {
+      "path": "src/types/stock-alert-rule-patch-command.ts",
+      "sha256": "fe7f91cb704a34bb45c789c1cc1f439bf7ae25681e829d4d27953465de559b08"
+    },
+    {
+      "path": "src/types/stock-alert-rule.ts",
+      "sha256": "a5496c43b7a86fa67b8b7a1f9746d6365c30bba9a839fc8443b2585015b200b1"
     },
     {
       "path": "src/types/stock-watchlist-command.ts",

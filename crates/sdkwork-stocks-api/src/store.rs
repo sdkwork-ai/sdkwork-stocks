@@ -390,6 +390,191 @@ impl StocksStore {
         Ok(())
     }
 
+    pub async fn list_alert_rules(
+        &self,
+        tenant_id: &str,
+        owner_user_id: &str,
+    ) -> Result<Vec<Value>, sqlx::Error> {
+        sqlx::query_scalar::<_, Value>(
+            r#"
+            SELECT jsonb_build_object(
+                'id', ar.id,
+                'watchlistItemId', ar.watchlist_item_id,
+                'instrumentId', wi.instrument_id,
+                'ticker', si.ticker,
+                'marketCode', si.market_code,
+                'ruleType', ar.rule_type,
+                'thresholdBps', ar.threshold_bps,
+                'thresholdMinor', ar.threshold_minor,
+                'channel', ar.channel,
+                'cooldownSeconds', ar.cooldown_seconds,
+                'enabled', ar.enabled,
+                'lastTriggeredAt', ar.last_triggered_at,
+                'createdAt', ar.created_at,
+                'updatedAt', ar.updated_at
+            )
+            FROM stock_alert_rule ar
+            JOIN stock_watchlist_item wi
+              ON wi.tenant_id = ar.tenant_id AND wi.id = ar.watchlist_item_id
+            JOIN stock_watchlist w
+              ON w.tenant_id = wi.tenant_id AND w.id = wi.watchlist_id
+            JOIN stock_instrument si
+              ON si.tenant_id = wi.tenant_id AND si.id = wi.instrument_id
+            WHERE ar.tenant_id = $1 AND w.owner_user_id = $2
+            ORDER BY ar.enabled DESC, ar.created_at DESC
+            "#,
+        )
+        .bind(tenant_id)
+        .bind(owner_user_id)
+        .fetch_all(&self.pool)
+        .await
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    pub async fn create_alert_rule(
+        &self,
+        tenant_id: &str,
+        owner_user_id: &str,
+        rule_id: &str,
+        watchlist_item_id: &str,
+        rule_type: &str,
+        threshold_bps: Option<i32>,
+        threshold_minor: Option<&str>,
+        channel: &str,
+        cooldown_seconds: i32,
+        now: &str,
+    ) -> Result<Option<Value>, sqlx::Error> {
+        sqlx::query_scalar::<_, Value>(
+            r#"
+            WITH inserted AS (
+                INSERT INTO stock_alert_rule
+                    (id, tenant_id, watchlist_item_id, owner_user_id, rule_type,
+                     threshold_bps, threshold_minor, channel, cooldown_seconds,
+                     enabled, created_at, updated_at)
+                SELECT $1, w.tenant_id, wi.id, $2, $3, $4, $5, $6, $7, TRUE, $8, $8
+                FROM stock_watchlist_item wi
+                JOIN stock_watchlist w
+                  ON w.tenant_id = wi.tenant_id AND w.id = wi.watchlist_id
+                WHERE wi.id = $9 AND w.owner_user_id = $2 AND w.tenant_id = $10
+                RETURNING *
+            )
+            SELECT jsonb_build_object(
+                'id', i.id,
+                'watchlistItemId', i.watchlist_item_id,
+                'ruleType', i.rule_type,
+                'thresholdBps', i.threshold_bps,
+                'thresholdMinor', i.threshold_minor,
+                'channel', i.channel,
+                'cooldownSeconds', i.cooldown_seconds,
+                'enabled', i.enabled,
+                'lastTriggeredAt', i.last_triggered_at,
+                'createdAt', i.created_at,
+                'updatedAt', i.updated_at
+            )
+            FROM inserted i
+            "#,
+        )
+        .bind(rule_id)
+        .bind(owner_user_id)
+        .bind(rule_type)
+        .bind(threshold_bps)
+        .bind(threshold_minor)
+        .bind(channel)
+        .bind(cooldown_seconds)
+        .bind(now)
+        .bind(watchlist_item_id)
+        .bind(tenant_id)
+        .fetch_optional(&self.pool)
+        .await
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    pub async fn update_alert_rule(
+        &self,
+        tenant_id: &str,
+        owner_user_id: &str,
+        rule_id: &str,
+        enabled: Option<bool>,
+        threshold_bps: Option<i32>,
+        threshold_minor: Option<&str>,
+        cooldown_seconds: Option<i32>,
+        now: &str,
+    ) -> Result<Option<Value>, sqlx::Error> {
+        sqlx::query_scalar::<_, Value>(
+            r#"
+            WITH updated AS (
+                UPDATE stock_alert_rule ar
+                SET enabled = COALESCE($3, ar.enabled),
+                    threshold_bps = COALESCE($4, ar.threshold_bps),
+                    threshold_minor = COALESCE($5, ar.threshold_minor),
+                    cooldown_seconds = COALESCE($6, ar.cooldown_seconds),
+                    updated_at = $7
+                FROM stock_watchlist_item wi
+                JOIN stock_watchlist w
+                  ON w.tenant_id = wi.tenant_id AND w.id = wi.watchlist_id
+                WHERE ar.tenant_id = $1
+                  AND ar.id = $2
+                  AND wi.tenant_id = ar.tenant_id
+                  AND wi.id = ar.watchlist_item_id
+                  AND w.owner_user_id = $8
+                RETURNING ar.*
+            )
+            SELECT jsonb_build_object(
+                'id', u.id,
+                'watchlistItemId', u.watchlist_item_id,
+                'ruleType', u.rule_type,
+                'thresholdBps', u.threshold_bps,
+                'thresholdMinor', u.threshold_minor,
+                'channel', u.channel,
+                'cooldownSeconds', u.cooldown_seconds,
+                'enabled', u.enabled,
+                'lastTriggeredAt', u.last_triggered_at,
+                'createdAt', u.created_at,
+                'updatedAt', u.updated_at
+            )
+            FROM updated u
+            "#,
+        )
+        .bind(tenant_id)
+        .bind(rule_id)
+        .bind(enabled)
+        .bind(threshold_bps)
+        .bind(threshold_minor)
+        .bind(cooldown_seconds)
+        .bind(now)
+        .bind(owner_user_id)
+        .fetch_optional(&self.pool)
+        .await
+    }
+
+    pub async fn delete_alert_rule(
+        &self,
+        tenant_id: &str,
+        owner_user_id: &str,
+        rule_id: &str,
+    ) -> Result<bool, sqlx::Error> {
+        let affected = sqlx::query(
+            r#"
+            DELETE FROM stock_alert_rule ar
+            USING stock_watchlist_item wi, stock_watchlist w
+            WHERE ar.tenant_id = $1
+              AND ar.id = $2
+              AND wi.tenant_id = ar.tenant_id
+              AND wi.id = ar.watchlist_item_id
+              AND w.tenant_id = wi.tenant_id
+              AND w.id = wi.watchlist_id
+              AND w.owner_user_id = $3
+            "#,
+        )
+        .bind(tenant_id)
+        .bind(rule_id)
+        .bind(owner_user_id)
+        .execute(&self.pool)
+        .await?
+        .rows_affected();
+        Ok(affected > 0)
+    }
+
     pub async fn list_daily_bars(
         &self,
         tenant_id: &str,

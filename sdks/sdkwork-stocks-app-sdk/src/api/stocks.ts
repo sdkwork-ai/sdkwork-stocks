@@ -1,8 +1,37 @@
 import { appApiPath } from './paths';
 import type { ApiRequestOptions, HttpClient } from '../http/client';
 
-import type { SdkWorkPageData, StockWatchlistCommand, StockWatchlistItemCommand } from '../types';
+import type { SdkWorkPageData, StockAlertRuleCommand, StockAlertRulePatchCommand, StockWatchlistCommand, StockWatchlistItemCommand } from '../types';
 
+
+export class StocksAlertsApi {
+  private client: HttpClient;
+
+  constructor(client: HttpClient) {
+    this.client = client;
+  }
+
+
+/** Stocks alerts.list */
+  async list(requestOptions?: ApiRequestOptions): Promise<SdkWorkPageData> {
+    return this.client.request<SdkWorkPageData>(appApiPath(`/stocks/alerts`), { ...(requestOptions?.signal !== undefined ? { signal: requestOptions.signal } : {}), ...(requestOptions?.timeout !== undefined ? { timeout: requestOptions.timeout } : {}), method: 'GET' as any, sdkworkUnwrapKind: 'page' });
+  }
+
+/** Stocks alerts.create */
+  async create(body: StockAlertRuleCommand, requestOptions?: ApiRequestOptions): Promise<Record<string, unknown>> {
+    return this.client.request<Record<string, unknown>>(appApiPath(`/stocks/alerts`), { ...(requestOptions?.signal !== undefined ? { signal: requestOptions.signal } : {}), ...(requestOptions?.timeout !== undefined ? { timeout: requestOptions.timeout } : {}), method: 'POST' as any, body, contentType: 'application/json', sdkworkUnwrapKind: 'item' });
+  }
+
+/** Stocks alerts.update */
+  async update(ruleId: string, body: StockAlertRulePatchCommand, requestOptions?: ApiRequestOptions): Promise<Record<string, unknown>> {
+    return this.client.request<Record<string, unknown>>(appApiPath(`/stocks/alerts/${serializePathParameter(ruleId, { name: 'ruleId', style: 'simple', explode: false })}`), { ...(requestOptions?.signal !== undefined ? { signal: requestOptions.signal } : {}), ...(requestOptions?.timeout !== undefined ? { timeout: requestOptions.timeout } : {}), method: 'PATCH' as any, body, contentType: 'application/json', sdkworkUnwrapKind: 'item' });
+  }
+
+/** Stocks alerts.delete */
+  async delete(ruleId: string, requestOptions?: ApiRequestOptions): Promise<void> {
+    return this.client.request<void>(appApiPath(`/stocks/alerts/${serializePathParameter(ruleId, { name: 'ruleId', style: 'simple', explode: false })}`), { ...(requestOptions?.signal !== undefined ? { signal: requestOptions.signal } : {}), ...(requestOptions?.timeout !== undefined ? { timeout: requestOptions.timeout } : {}), method: 'DELETE' as any });
+  }
+}
 
 export class StocksWatchlistsItemsApi {
   private client: HttpClient;
@@ -51,9 +80,11 @@ export class StocksWatchlistsApi {
 
 export class StocksApi {
   public readonly watchlists: StocksWatchlistsApi;
+  public readonly alerts: StocksAlertsApi;
 
   constructor(client: HttpClient) {
     this.watchlists = new StocksWatchlistsApi(client);
+    this.alerts = new StocksAlertsApi(client);
   }
 
 }

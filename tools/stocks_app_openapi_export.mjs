@@ -134,6 +134,57 @@ const schemas = {
       note: { type: "string", maxLength: 256 },
     },
   },
+  StockAlertRule: {
+    type: "object",
+    additionalProperties: false,
+    required: ["id", "watchlistItemId", "ruleType", "channel", "cooldownSeconds", "enabled", "createdAt", "updatedAt"],
+    properties: {
+      id: { type: "string" },
+      watchlistItemId: { type: "string" },
+      instrumentId: { type: "string" },
+      ticker: { type: "string" },
+      marketCode: { type: "string" },
+      ruleType: {
+        type: "string",
+        enum: ["price_above", "price_below", "change_above", "change_below", "volume_spike"],
+      },
+      thresholdBps: { type: ["integer", "null"] },
+      thresholdMinor: { type: ["string", "null"] },
+      channel: { type: "string", enum: ["inbox", "email"] },
+      cooldownSeconds: { type: "integer", minimum: 60, maximum: 86400 },
+      enabled: { type: "boolean" },
+      lastTriggeredAt: { type: ["string", "null"], format: "date-time" },
+      createdAt: { type: "string", format: "date-time" },
+      updatedAt: { type: "string", format: "date-time" },
+    },
+  },
+  StockAlertRuleCommand: {
+    type: "object",
+    additionalProperties: false,
+    required: ["watchlistItemId", "ruleType"],
+    properties: {
+      watchlistItemId: { type: "string", minLength: 1 },
+      ruleType: {
+        type: "string",
+        enum: ["price_above", "price_below", "change_above", "change_below", "volume_spike"],
+      },
+      thresholdBps: { type: "integer", minimum: 1, maximum: 100000 },
+      thresholdMinor: { type: "string", pattern: "^[0-9]+$" },
+      channel: { type: "string", enum: ["inbox", "email"], default: "inbox" },
+      cooldownSeconds: { type: "integer", minimum: 60, maximum: 86400, default: 300 },
+    },
+  },
+  StockAlertRulePatchCommand: {
+    type: "object",
+    additionalProperties: false,
+    minProperties: 1,
+    properties: {
+      enabled: { type: "boolean" },
+      thresholdBps: { type: "integer", minimum: 1, maximum: 100000 },
+      thresholdMinor: { type: "string", pattern: "^[0-9]+$" },
+      cooldownSeconds: { type: "integer", minimum: 60, maximum: 86400 },
+    },
+  },
 };
 
 function operation(operationId, options) {
@@ -205,6 +256,7 @@ function pathParam(name) {
 
 const watchlistId = pathParam("watchlistId");
 const instrumentId = pathParam("instrumentId");
+const ruleId = pathParam("ruleId");
 
 const paths = {
   "/app/v3/api/stocks/watchlists": {
@@ -228,6 +280,24 @@ const paths = {
   "/app/v3/api/stocks/watchlists/{watchlistId}/items/{instrumentId}": {
     delete: operation("watchlists.items.delete", {
       parameters: [watchlistId, instrumentId],
+      responses: { 204: { description: "No Content" }, ...problemResponses() },
+    }),
+  },
+  "/app/v3/api/stocks/alerts": {
+    get: operation("alerts.list", { responses: { ...ok("SdkWorkListResponse"), ...problemResponses() } }),
+    post: operation("alerts.create", {
+      bodySchema: "StockAlertRuleCommand",
+      responses: { ...created("SdkWorkResourceResponse"), ...problemResponses() },
+    }),
+  },
+  "/app/v3/api/stocks/alerts/{ruleId}": {
+    patch: operation("alerts.update", {
+      parameters: [ruleId],
+      bodySchema: "StockAlertRulePatchCommand",
+      responses: { ...ok("SdkWorkResourceResponse"), ...problemResponses() },
+    }),
+    delete: operation("alerts.delete", {
+      parameters: [ruleId],
       responses: { 204: { description: "No Content" }, ...problemResponses() },
     }),
   },

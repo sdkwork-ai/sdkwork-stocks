@@ -1,6 +1,6 @@
 use axum::extract::{Path, Query, State};
 use axum::http::HeaderMap;
-use axum::routing::{delete, get};
+use axum::routing::{delete, get, patch};
 use axum::{Json, Router};
 use chrono::{SecondsFormat, Utc};
 use sdkwork_iam_web_adapter::IamWebRequestContextResolver;
@@ -56,6 +56,34 @@ pub struct AddWatchlistItemBody {
     pub note: Option<String>,
 }
 
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CreateAlertRuleBody {
+    pub watchlist_item_id: String,
+    pub rule_type: String,
+    pub threshold_bps: Option<i32>,
+    pub threshold_minor: Option<String>,
+    pub channel: Option<String>,
+    pub cooldown_seconds: Option<i32>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct UpdateAlertRuleBody {
+    pub enabled: Option<bool>,
+    pub threshold_bps: Option<i32>,
+    pub threshold_minor: Option<String>,
+    pub cooldown_seconds: Option<i32>,
+}
+
+const ALERT_RULE_TYPES: [&str; 5] = [
+    "price_above",
+    "price_below",
+    "change_above",
+    "change_below",
+    "volume_spike",
+];
+
 fn now() -> String {
     Utc::now().to_rfc3339_opts(SecondsFormat::Secs, true)
 }
@@ -85,6 +113,14 @@ pub fn build_router(state: AppState) -> Router {
         .route(
             "/app/v3/api/stocks/watchlists/{watchlistId}/items/{instrumentId}",
             delete(remove_watchlist_item),
+        )
+        .route(
+            "/app/v3/api/stocks/alerts",
+            get(list_alert_rules).post(create_alert_rule),
+        )
+        .route(
+            "/app/v3/api/stocks/alerts/{ruleId}",
+            patch(update_alert_rule).delete(delete_alert_rule),
         )
         .with_state(state)
 }
@@ -278,4 +314,196 @@ async fn remove_watchlist_item(
         ));
     }
     Ok(axum::http::StatusCode::NO_CONTENT)
+}
+
+fn validate_threshold_minor(value: Option<&str>) -> Result<Option<&str>, StocksApiError> {
+    let Some(value) = value.map(str::trim).filter(|value| !value.is_empty()) else {
+        return Ok(None);
+    };
+    if !value.chars().all(|character| character.is_ascii_digit()) {
+        return Err(StocksApiError::BadRequest(
+            "thresholdMinor must be a non-negative integer string".to_owned(),
+        ));
+    }
+    Ok(Some(value))
+}
+
+fn validate_alert_rule(
+    rule_type: &str,
+    threshold_bps: Option<i32>,
+    threshold_minor: Option<&str>,
+) -> Result<(), StocksApiError> {
+    if !ALERT_RULE_TYPES.contains(&rule_type) {
+        return Err(StocksApiError::BadRequest(format!(
+            "unsupported alert ruleType: {rule_type}"
+        )));
+    }
+    match rule_type {
+        "price_above" | "price_below" => {
+            if threshold_minor.is_none() {
+                return Err(StocksApiError::BadRequest(
+                    "thresholdMinor is required for price alerts".to_owned(),
+                ));
+            }
+        }
+        "change_above" | "change_below" => {
+            let Some(bps) = threshold_bps else {
+                return Err(StocksApiError::BadRequest(
+                    "thresholdBps is required for change alerts".to_owned(),
+                ));
+            };
+            if !(1..=100_000).contains(&bps) {
+                return Err(StocksApiError::BadRequest(
+                    "thresholdBps must be between 1 and 100000".to_owned(),
+                ));
+            }
+        }
+        _ => {}
+    }
+    Ok(())
+}
+
+async fn list_alert_rules(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+) -> Result<Json<Value>, StocksApiError> {
+    let subject = current_subject(&state, &headers).await?;
+    let items = state
+        .store
+        .list_alert_rules(&subject.tenant_id, &subject.user_id)
+        .await?;
+    let total = items.len() as i64;
+    Ok(success_page(items, 1, total.max(1), total))
+}
+
+async fn create_alert_rule(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    Json(body): Json<CreateAlertRuleBody>,
+) -> Result<(axum::http::StatusCode, Json<Value>), StocksApiError> {
+    let subject = current_subject(&state, &headers).await?;
+    let rule_type = body.rule_type.trim();
+    let threshold_minor = validate_threshold_minor(body.threshold_minor.as_deref())?;
+    validate_alert_rule(rule_type, body.threshold_bps, threshold_minor)?;
+    let channel = body.channel.as_deref().unwrap_or("inbox").trim();
+    if channel != "inbox" && channel != "email" {
+        return Err(StocksApiError::BadRequest(
+            "channel must be inbox or email".to_owned(),
+        ));
+    }
+    let cooldown_seconds = body.cooldown_seconds.unwrap_or(300);
+    if !(60..=86_400).contains(&cooldown_seconds) {
+        return Err(StocksApiError::BadRequest(
+            "cooldownSeconds must be between 60 and 86400".to_owned(),
+        ));
+    }
+    let rule_id = format!("stock-alert-rule-{}", uuid::Uuid::new_v4());
+    let item = state
+        .store
+        .create_alert_rule(
+            &subject.tenant_id,
+            &subject.user_id,
+            &rule_id,
+            body.watchlist_item_id.trim(),
+            rule_type,
+            body.threshold_bps,
+            threshold_minor,
+            channel,
+            cooldown_seconds,
+            &now(),
+        )
+        .await?
+        .ok_or_else(|| StocksApiError::NotFound("watchlist item not found".to_owned()))?;
+    Ok((axum::http::StatusCode::CREATED, success_item(item)))
+}
+
+async fn update_alert_rule(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    Path(rule_id): Path<String>,
+    Json(body): Json<UpdateAlertRuleBody>,
+) -> Result<Json<Value>, StocksApiError> {
+    let subject = current_subject(&state, &headers).await?;
+    if body.enabled.is_none()
+        && body.threshold_bps.is_none()
+        && body.threshold_minor.is_none()
+        && body.cooldown_seconds.is_none()
+    {
+        return Err(StocksApiError::BadRequest(
+            "at least one alert rule field must be provided".to_owned(),
+        ));
+    }
+    if let Some(bps) = body.threshold_bps {
+        if !(1..=100_000).contains(&bps) {
+            return Err(StocksApiError::BadRequest(
+                "thresholdBps must be between 1 and 100000".to_owned(),
+            ));
+        }
+    }
+    let threshold_minor = validate_threshold_minor(body.threshold_minor.as_deref())?;
+    if let Some(cooldown_seconds) = body.cooldown_seconds {
+        if !(60..=86_400).contains(&cooldown_seconds) {
+            return Err(StocksApiError::BadRequest(
+                "cooldownSeconds must be between 60 and 86400".to_owned(),
+            ));
+        }
+    }
+    let item = state
+        .store
+        .update_alert_rule(
+            &subject.tenant_id,
+            &subject.user_id,
+            &rule_id,
+            body.enabled,
+            body.threshold_bps,
+            threshold_minor,
+            body.cooldown_seconds,
+            &now(),
+        )
+        .await?
+        .ok_or_else(|| StocksApiError::NotFound("alert rule not found".to_owned()))?;
+    Ok(success_item(item))
+}
+
+async fn delete_alert_rule(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    Path(rule_id): Path<String>,
+) -> Result<axum::http::StatusCode, StocksApiError> {
+    let subject = current_subject(&state, &headers).await?;
+    let deleted = state
+        .store
+        .delete_alert_rule(&subject.tenant_id, &subject.user_id, &rule_id)
+        .await?;
+    if !deleted {
+        return Err(StocksApiError::NotFound("alert rule not found".to_owned()));
+    }
+    Ok(axum::http::StatusCode::NO_CONTENT)
+}
+
+#[cfg(test)]
+mod alert_validation_tests {
+    use super::{validate_alert_rule, validate_threshold_minor};
+
+    #[test]
+    fn price_alerts_require_a_minor_unit_threshold() {
+        assert!(validate_alert_rule("price_above", None, Some("150000")).is_ok());
+        assert!(validate_alert_rule("price_above", None, None).is_err());
+        assert!(validate_alert_rule("price_below", None, Some("1")).is_ok());
+    }
+
+    #[test]
+    fn change_alerts_require_bounded_basis_points() {
+        assert!(validate_alert_rule("change_above", Some(300), None).is_ok());
+        assert!(validate_alert_rule("change_above", None, None).is_err());
+        assert!(validate_alert_rule("change_below", Some(100_001), None).is_err());
+    }
+
+    #[test]
+    fn unknown_rule_types_and_non_numeric_prices_are_rejected() {
+        assert!(validate_alert_rule("moon_phase", None, None).is_err());
+        assert!(validate_threshold_minor(Some("12.5")).is_err());
+        assert!(validate_threshold_minor(Some("-1")).is_err());
+        assert!(validate_threshold_minor(Some("  ")).unwrap().is_none());
+    }
 }

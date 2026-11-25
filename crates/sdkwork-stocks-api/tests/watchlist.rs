@@ -192,6 +192,80 @@ async fn watchlists_are_owner_and_tenant_scoped() {
         .await
         .expect("cross-user remove"));
 
+    let rule = store
+        .create_alert_rule(
+            "100001",
+            "user-a",
+            "alert-rule-1",
+            "watchlist-item-1",
+            "price_above",
+            None,
+            Some("150000"),
+            "inbox",
+            300,
+            "2026-11-25T00:00:00Z",
+        )
+        .await
+        .expect("create alert rule")
+        .expect("alert rule exists");
+    assert_eq!(rule["ruleType"], "price_above");
+    assert_eq!(rule["thresholdMinor"], "150000");
+    assert_eq!(rule["enabled"], true);
+    let rules = store
+        .list_alert_rules("100001", "user-a")
+        .await
+        .expect("list alert rules");
+    assert_eq!(rules.len(), 1);
+    assert_eq!(rules[0]["ticker"], "600001");
+    assert!(store
+        .list_alert_rules("100001", "user-b")
+        .await
+        .expect("cross-user alerts")
+        .is_empty());
+    assert!(store
+        .update_alert_rule(
+            "100001",
+            "user-b",
+            "alert-rule-1",
+            Some(false),
+            None,
+            None,
+            Some(600),
+            "2026-11-25T00:00:00Z",
+        )
+        .await
+        .expect("cross-user update")
+        .is_none());
+    let updated = store
+        .update_alert_rule(
+            "100001",
+            "user-a",
+            "alert-rule-1",
+            Some(false),
+            None,
+            None,
+            Some(600),
+            "2026-11-25T00:00:00Z",
+        )
+        .await
+        .expect("update alert rule")
+        .expect("owned alert rule");
+    assert_eq!(updated["enabled"], false);
+    assert_eq!(updated["cooldownSeconds"], 600);
+    assert!(!store
+        .delete_alert_rule("100001", "user-b", "alert-rule-1")
+        .await
+        .expect("cross-user delete"));
+    assert!(store
+        .delete_alert_rule("100001", "user-a", "alert-rule-1")
+        .await
+        .expect("delete own alert rule"));
+    assert!(store
+        .list_alert_rules("100001", "user-a")
+        .await
+        .expect("list after delete")
+        .is_empty());
+
     assert!(store
         .remove_watchlist_item(
             "100001",
