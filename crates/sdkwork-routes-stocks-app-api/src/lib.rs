@@ -12,6 +12,9 @@ use sdkwork_stocks_api::error::StocksApiError;
 use sdkwork_stocks_api::store::StocksStore;
 use sdkwork_stocks_api::subject::{subject_from_headers, RuntimeSubject};
 
+mod http_route_manifest;
+pub use http_route_manifest::gateway_route_manifest;
+
 /// Route-inventory marker consumed by the API assembly materializer.
 pub const HTTP_ROUTES: &[(&str, &str)] = &[
     ("GET", "/app/v3/api/stocks/watchlists"),

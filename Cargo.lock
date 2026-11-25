@@ -2052,6 +2052,7 @@ dependencies = [
  "sdkwork-stocks-api",
  "sdkwork-web-bootstrap",
  "sdkwork-web-core",
+ "sqlx",
  "tokio",
 ]
 
@@ -2180,6 +2181,7 @@ dependencies = [
  "chrono",
  "sdkwork-iam-web-adapter",
  "sdkwork-stocks-api",
+ "sdkwork-web-core",
  "serde",
  "serde_json",
  "uuid",
@@ -2191,6 +2193,7 @@ version = "0.1.0"
 dependencies = [
  "axum",
  "sdkwork-stocks-api",
+ "sdkwork-web-core",
  "serde",
  "serde_json",
 ]

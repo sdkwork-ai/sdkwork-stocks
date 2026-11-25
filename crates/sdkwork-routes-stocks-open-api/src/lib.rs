@@ -8,6 +8,9 @@ use sdkwork_stocks_api::api_response::{success_item, success_page};
 use sdkwork_stocks_api::error::StocksApiError;
 use sdkwork_stocks_api::store::StocksStore;
 
+mod http_route_manifest;
+pub use http_route_manifest::gateway_route_manifest;
+
 const TENANT_ID: &str = "100001";
 const MAX_BATCH: usize = 200;
 

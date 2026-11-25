@@ -5,7 +5,7 @@ mod bootstrap;
 mod generated;
 mod host;
 
-pub use bootstrap::{assemble_api_router, ApiAssembly, ApiAssemblyContext};
+pub use bootstrap::{assemble_api_router, mounted_route_count, ApiAssembly, ApiAssemblyContext};
 pub use host::{build_router, StocksApiState};
 
 pub fn assembly_route_count() -> usize {

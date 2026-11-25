@@ -73,7 +73,7 @@ Canonical Rust composition:
 | `sdkwork-stocks-api` | shared store, response envelope, ProblemDetail mapping and IAM subject helper |
 | `sdkwork-routes-stocks-open-api` | authored `/open/v3/api/stocks/*` router + gateway mount |
 | `sdkwork-routes-stocks-app-api` | authored `/app/v3/api/stocks/*` watchlist/alert router + gateway mount |
-| `sdkwork-api-stocks-assembly` | assembly manifest, route ownership and merged router |
+| `sdkwork-api-stocks-assembly` | assembly manifest, route ownership, merged router; `assemble_api_router` opens the database, builds the IAM resolver and mounts all 14 authored routes |
 | `sdkwork-stocks-http-host` | standalone HTTP binary (`sdkwork-stocks-api`) |
 | `sdkwork-stocks-alert-worker` | alert evaluation/delivery worker |
 

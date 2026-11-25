@@ -1,0 +1,78 @@
+use sdkwork_web_core::{HttpMethod, HttpRoute, HttpRouteManifest};
+
+const ROUTES: &[HttpRoute] = &[
+    HttpRoute::dual_token(
+        HttpMethod::Get,
+        "/app/v3/api/stocks/watchlists",
+        "stocks",
+        "watchlists.list",
+    )
+    .with_required_permission("stocks.watchlists.read"),
+    HttpRoute::dual_token(
+        HttpMethod::Post,
+        "/app/v3/api/stocks/watchlists",
+        "stocks",
+        "watchlists.create",
+    )
+    .with_required_permission("stocks.watchlists.write"),
+    HttpRoute::dual_token(
+        HttpMethod::Get,
+        "/app/v3/api/stocks/watchlists/{watchlistId}/items",
+        "stocks",
+        "watchlists.items.list",
+    )
+    .with_required_permission("stocks.watchlists.read"),
+    HttpRoute::dual_token(
+        HttpMethod::Post,
+        "/app/v3/api/stocks/watchlists/{watchlistId}/items",
+        "stocks",
+        "watchlists.items.create",
+    )
+    .with_required_permission("stocks.watchlists.write"),
+    HttpRoute::dual_token(
+        HttpMethod::Delete,
+        "/app/v3/api/stocks/watchlists/{watchlistId}/items/{instrumentId}",
+        "stocks",
+        "watchlists.items.delete",
+    )
+    .with_required_permission("stocks.watchlists.write"),
+    HttpRoute::dual_token(
+        HttpMethod::Get,
+        "/app/v3/api/stocks/alerts",
+        "stocks",
+        "alerts.list",
+    )
+    .with_required_permission("stocks.alerts.read"),
+    HttpRoute::dual_token(
+        HttpMethod::Post,
+        "/app/v3/api/stocks/alerts",
+        "stocks",
+        "alerts.create",
+    )
+    .with_required_permission("stocks.alerts.write"),
+    HttpRoute::dual_token(
+        HttpMethod::Get,
+        "/app/v3/api/stocks/alerts/events",
+        "stocks",
+        "alerts.events.list",
+    )
+    .with_required_permission("stocks.alerts.read"),
+    HttpRoute::dual_token(
+        HttpMethod::Patch,
+        "/app/v3/api/stocks/alerts/{ruleId}",
+        "stocks",
+        "alerts.update",
+    )
+    .with_required_permission("stocks.alerts.write"),
+    HttpRoute::dual_token(
+        HttpMethod::Delete,
+        "/app/v3/api/stocks/alerts/{ruleId}",
+        "stocks",
+        "alerts.delete",
+    )
+    .with_required_permission("stocks.alerts.write"),
+];
+
+pub fn gateway_route_manifest() -> HttpRouteManifest {
+    HttpRouteManifest::new(ROUTES)
+}

@@ -21,3 +21,4 @@ serde_json.workspace = true
 uuid.workspace = true
 sdkwork-stocks-api.workspace = true
 sdkwork-iam-web-adapter.workspace = true
+sdkwork-web-core.workspace = true
