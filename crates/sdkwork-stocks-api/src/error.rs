@@ -10,6 +10,8 @@ pub enum StocksApiError {
     NotFound(String),
     #[error("bad request: {0}")]
     BadRequest(String),
+    #[error("unauthorized: {0}")]
+    Unauthorized(String),
     #[error("storage error: {0}")]
     Storage(#[from] sqlx::Error),
 }
@@ -19,6 +21,12 @@ impl IntoResponse for StocksApiError {
         let (status, code, title, detail) = match self {
             Self::NotFound(detail) => (StatusCode::NOT_FOUND, 40401, "Not Found", detail),
             Self::BadRequest(detail) => (StatusCode::BAD_REQUEST, 40001, "Bad Request", detail),
+            Self::Unauthorized(detail) => (
+                StatusCode::UNAUTHORIZED,
+                40101,
+                "Authentication Required",
+                detail,
+            ),
             Self::Storage(error) => {
                 tracing::error!("stocks storage error: {error}");
                 (

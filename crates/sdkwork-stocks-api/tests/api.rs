@@ -97,6 +97,7 @@ async fn public_stocks_api_lists_instruments_and_quotes() {
 
     let app = build_router(AppState {
         store: StocksStore::new(pool.clone()),
+        resolver: sdkwork_iam_web_adapter::IamWebRequestContextResolver::new(None),
     });
     let list = app
         .clone()

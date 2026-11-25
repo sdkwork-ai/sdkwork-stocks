@@ -46,8 +46,10 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .await?;
     let bind = env::var("SDKWORK_STOCKS_BIND").unwrap_or_else(|_| "127.0.0.1:18083".to_owned());
     let address: SocketAddr = bind.parse()?;
+    let resolver = sdkwork_iam_web_adapter::iam_web_request_context_resolver_from_env().await;
     let app = build_router(AppState {
         store: StocksStore::new(pool),
+        resolver,
     });
     let listener = tokio::net::TcpListener::bind(address).await?;
     tracing::info!("sdkwork-stocks-api listening on {address}");

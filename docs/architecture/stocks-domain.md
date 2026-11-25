@@ -78,15 +78,28 @@ authored contract at `apis/open-api/stocks/openapi.json`:
 
 All responses use the SdkWork success envelope; errors are RFC 9457
 `application/problem+json`. The read surface is anonymous and license-labelled by the
-`stock_quote_source` entitlement record; it exposes no watchlist or user state yet.
+`stock_quote_source` entitlement record.
 
-The generated TypeScript family lives in `sdks/sdkwork-stocks-open-sdk`; regenerate it with
-`pnpm sdk:generate`, verify the OpenAPI authority with `pnpm sdk:check`, and run the SDK
-package's `bin/publish-core.mjs --action check|build` for runtime verification.
+Authenticated app surface (`apis/app-api/stocks/openapi.json`, dual-token
+`Authorization` + `Access-Token`, tenant/user resolved from IAM):
+
+| Endpoint | Purpose |
+| --- | --- |
+| `GET /app/v3/api/stocks/watchlists` | list the caller's watchlists |
+| `POST /app/v3/api/stocks/watchlists` | create a watchlist (first one is default) |
+| `GET /app/v3/api/stocks/watchlists/{watchlistId}/items` | list items with instrument ticker/market |
+| `POST /app/v3/api/stocks/watchlists/{watchlistId}/items` | add/upsert an instrument with note |
+| `DELETE /app/v3/api/stocks/watchlists/{watchlistId}/items/{instrumentId}` | remove an item (204) |
+
+Every watchlist query is scoped by the IAM tenant and owner user; cross-user or
+cross-tenant access returns 404. The generated TypeScript families live in
+`sdks/sdkwork-stocks-open-sdk` (public) and `sdks/sdkwork-stocks-app-sdk`
+(authenticated); regenerate both with `pnpm sdk:generate`, verify with `pnpm sdk:check`,
+and run each SDK package's `bin/publish-core.mjs --action check|build`.
 
 Still planned:
 
-- `/app/v3/api/stocks` — watchlists, alert rules, user-scoped quote lists.
+- alert-rule CRUD and reminder delivery;
 - `/backend/v3/api/stocks` — source registry, ingestion health, entitlement administration.
 
 Company pages read quotes from this surface; the company module never proxies market data.

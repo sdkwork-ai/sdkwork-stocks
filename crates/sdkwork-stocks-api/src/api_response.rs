@@ -15,6 +15,19 @@ pub fn success_item(item: Value) -> Json<Value> {
     }))
 }
 
+/// `SdkWorkApiResponse` for a command.
+pub fn success_command(resource_id: Option<String>, status: &str) -> Json<Value> {
+    Json(json!({
+        "code": 0,
+        "data": {
+            "accepted": true,
+            "resourceId": resource_id,
+            "status": status,
+        },
+        "traceId": trace_id(),
+    }))
+}
+
 /// `SdkWorkApiResponse` for an offset-paged list.
 pub fn success_page(items: Vec<Value>, page: i64, page_size: i64, total: i64) -> Json<Value> {
     let total_pages = if page_size <= 0 {

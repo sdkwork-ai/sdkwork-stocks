@@ -157,6 +157,239 @@ impl StocksStore {
         .await
     }
 
+    pub async fn list_watchlists(
+        &self,
+        tenant_id: &str,
+        owner_user_id: &str,
+    ) -> Result<Vec<Value>, sqlx::Error> {
+        sqlx::query_scalar::<_, Value>(
+            r#"
+            SELECT jsonb_build_object(
+                'id', id,
+                'name', name,
+                'description', description,
+                'isDefault', is_default,
+                'visibility', visibility,
+                'itemCount', item_count,
+                'createdAt', created_at,
+                'updatedAt', updated_at
+            )
+            FROM stock_watchlist
+            WHERE tenant_id = $1 AND owner_user_id = $2
+            ORDER BY is_default DESC, sort_order, created_at
+            "#,
+        )
+        .bind(tenant_id)
+        .bind(owner_user_id)
+        .fetch_all(&self.pool)
+        .await
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    pub async fn create_watchlist(
+        &self,
+        tenant_id: &str,
+        owner_user_id: &str,
+        watchlist_id: &str,
+        name: &str,
+        description: Option<&str>,
+        now: &str,
+    ) -> Result<Option<Value>, sqlx::Error> {
+        sqlx::query_scalar::<_, Value>(
+            r#"
+            INSERT INTO stock_watchlist
+                (id, tenant_id, owner_user_id, name, description, is_default, visibility,
+                 sort_order, item_count, created_at, updated_at)
+            VALUES
+                ($1, $2, $3, $4, $5,
+                 NOT EXISTS (SELECT 1 FROM stock_watchlist WHERE tenant_id = $2 AND owner_user_id = $3),
+                 'private', 0, 0, $6, $6)
+            ON CONFLICT (tenant_id, owner_user_id, name) DO NOTHING
+            RETURNING jsonb_build_object(
+                'id', id,
+                'name', name,
+                'description', description,
+                'isDefault', is_default,
+                'visibility', visibility,
+                'itemCount', item_count,
+                'createdAt', created_at,
+                'updatedAt', updated_at
+            )
+            "#,
+        )
+        .bind(watchlist_id)
+        .bind(tenant_id)
+        .bind(owner_user_id)
+        .bind(name)
+        .bind(description)
+        .bind(now)
+        .fetch_optional(&self.pool)
+        .await
+    }
+
+    pub async fn list_watchlist_items(
+        &self,
+        tenant_id: &str,
+        owner_user_id: &str,
+        watchlist_id: &str,
+    ) -> Result<Option<Vec<Value>>, sqlx::Error> {
+        let items = sqlx::query_scalar::<_, Value>(
+            r#"
+            SELECT jsonb_build_object(
+                'id', wi.id,
+                'instrumentId', wi.instrument_id,
+                'ticker', si.ticker,
+                'marketCode', si.market_code,
+                'securityType', si.security_type,
+                'note', wi.note,
+                'alertEnabled', wi.alert_enabled,
+                'sortOrder', wi.sort_order,
+                'addedAt', wi.added_at
+            )
+            FROM stock_watchlist_item wi
+            JOIN stock_watchlist w
+              ON w.tenant_id = wi.tenant_id AND w.id = wi.watchlist_id
+            JOIN stock_instrument si
+              ON si.tenant_id = wi.tenant_id AND si.id = wi.instrument_id
+            WHERE w.tenant_id = $1 AND w.owner_user_id = $2 AND w.id = $3
+            ORDER BY wi.sort_order, wi.added_at, wi.id
+            "#,
+        )
+        .bind(tenant_id)
+        .bind(owner_user_id)
+        .bind(watchlist_id)
+        .fetch_all(&self.pool)
+        .await?;
+        let owned = sqlx::query_scalar::<_, bool>(
+            "SELECT EXISTS(SELECT 1 FROM stock_watchlist WHERE tenant_id = $1 AND owner_user_id = $2 AND id = $3)",
+        )
+        .bind(tenant_id)
+        .bind(owner_user_id)
+        .bind(watchlist_id)
+        .fetch_one(&self.pool)
+        .await?;
+        Ok(if owned { Some(items) } else { None })
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    pub async fn add_watchlist_item(
+        &self,
+        tenant_id: &str,
+        owner_user_id: &str,
+        watchlist_id: &str,
+        item_id: &str,
+        instrument_id: &str,
+        note: Option<&str>,
+        now: &str,
+    ) -> Result<Option<Value>, sqlx::Error> {
+        let inserted = sqlx::query_scalar::<_, Value>(
+            r#"
+            WITH inserted AS (
+                INSERT INTO stock_watchlist_item
+                    (id, tenant_id, watchlist_id, instrument_id, sort_order, note,
+                     alert_enabled, added_at, created_at, updated_at)
+                SELECT $1, w.tenant_id, w.id, si.id,
+                       COALESCE((SELECT max(sort_order) + 1 FROM stock_watchlist_item
+                                 WHERE tenant_id = w.tenant_id AND watchlist_id = w.id), 0),
+                       $2, FALSE, $3, $3, $3
+                FROM stock_watchlist w
+                JOIN stock_instrument si
+                  ON si.tenant_id = w.tenant_id AND si.id = $4
+                WHERE w.tenant_id = $5 AND w.owner_user_id = $6 AND w.id = $7
+                ON CONFLICT (tenant_id, watchlist_id, instrument_id) DO UPDATE SET
+                    note = COALESCE(EXCLUDED.note, stock_watchlist_item.note),
+                    updated_at = EXCLUDED.updated_at
+                RETURNING *
+            )
+            SELECT jsonb_build_object(
+                'id', i.id,
+                'instrumentId', i.instrument_id,
+                'ticker', si.ticker,
+                'marketCode', si.market_code,
+                'note', i.note,
+                'alertEnabled', i.alert_enabled,
+                'sortOrder', i.sort_order,
+                'addedAt', i.added_at
+            )
+            FROM inserted i
+            JOIN stock_instrument si
+              ON si.tenant_id = i.tenant_id AND si.id = i.instrument_id
+            "#,
+        )
+        .bind(item_id)
+        .bind(note)
+        .bind(now)
+        .bind(instrument_id)
+        .bind(tenant_id)
+        .bind(owner_user_id)
+        .bind(watchlist_id)
+        .fetch_optional(&self.pool)
+        .await?;
+        if inserted.is_some() {
+            self.refresh_watchlist_count(tenant_id, watchlist_id, now)
+                .await?;
+        }
+        Ok(inserted)
+    }
+
+    pub async fn remove_watchlist_item(
+        &self,
+        tenant_id: &str,
+        owner_user_id: &str,
+        watchlist_id: &str,
+        instrument_id: &str,
+        now: &str,
+    ) -> Result<bool, sqlx::Error> {
+        let deleted = sqlx::query(
+            r#"
+            DELETE FROM stock_watchlist_item wi
+            USING stock_watchlist w
+            WHERE wi.tenant_id = w.tenant_id
+              AND wi.watchlist_id = w.id
+              AND w.tenant_id = $1
+              AND w.owner_user_id = $2
+              AND w.id = $3
+              AND wi.instrument_id = $4
+            "#,
+        )
+        .bind(tenant_id)
+        .bind(owner_user_id)
+        .bind(watchlist_id)
+        .bind(instrument_id)
+        .execute(&self.pool)
+        .await?
+        .rows_affected()
+            > 0;
+        if deleted {
+            self.refresh_watchlist_count(tenant_id, watchlist_id, now)
+                .await?;
+        }
+        Ok(deleted)
+    }
+
+    async fn refresh_watchlist_count(
+        &self,
+        tenant_id: &str,
+        watchlist_id: &str,
+        now: &str,
+    ) -> Result<(), sqlx::Error> {
+        sqlx::query(
+            r#"
+            UPDATE stock_watchlist w
+            SET item_count = (SELECT count(*) FROM stock_watchlist_item wi
+                              WHERE wi.tenant_id = w.tenant_id AND wi.watchlist_id = w.id),
+                updated_at = $3
+            WHERE w.tenant_id = $1 AND w.id = $2
+            "#,
+        )
+        .bind(tenant_id)
+        .bind(watchlist_id)
+        .bind(now)
+        .execute(&self.pool)
+        .await?;
+        Ok(())
+    }
+
     pub async fn list_daily_bars(
         &self,
         tenant_id: &str,
