@@ -185,6 +185,27 @@ const schemas = {
       cooldownSeconds: { type: "integer", minimum: 60, maximum: 86400 },
     },
   },
+  StockAlertEvent: {
+    type: "object",
+    additionalProperties: false,
+    required: ["id", "ruleId", "instrumentId", "ruleType", "message", "channel", "status", "triggeredAt"],
+    properties: {
+      id: { type: "string" },
+      ruleId: { type: "string" },
+      instrumentId: { type: "string" },
+      ruleType: { type: "string" },
+      thresholdBps: { type: ["integer", "null"] },
+      thresholdMinor: { type: ["string", "null"] },
+      observedPriceMinor: { type: ["string", "null"] },
+      observedChangeBps: { type: ["integer", "null"] },
+      observedVolume: { type: ["string", "null"] },
+      message: { type: "string" },
+      channel: { type: "string", enum: ["inbox", "email"] },
+      status: { type: "string", enum: ["pending", "delivered", "failed"] },
+      triggeredAt: { type: "string", format: "date-time" },
+      deliveredAt: { type: ["string", "null"], format: "date-time" },
+    },
+  },
 };
 
 function operation(operationId, options) {
@@ -254,6 +275,10 @@ function pathParam(name) {
   return { name, in: "path", required: true, schema: { type: "string", minLength: 1 } };
 }
 
+function query(name, schema = { type: "string" }) {
+  return { name, in: "query", required: false, schema };
+}
+
 const watchlistId = pathParam("watchlistId");
 const instrumentId = pathParam("instrumentId");
 const ruleId = pathParam("ruleId");
@@ -288,6 +313,15 @@ const paths = {
     post: operation("alerts.create", {
       bodySchema: "StockAlertRuleCommand",
       responses: { ...created("SdkWorkResourceResponse"), ...problemResponses() },
+    }),
+  },
+  "/app/v3/api/stocks/alerts/events": {
+    get: operation("alerts.events.list", {
+      parameters: [
+        query("status", { type: "string", enum: ["pending", "delivered", "failed"] }),
+        query("limit", { type: "integer", minimum: 1, maximum: 200, default: 50 }),
+      ],
+      responses: { ...ok("SdkWorkListResponse"), ...problemResponses() },
     }),
   },
   "/app/v3/api/stocks/alerts/{ruleId}": {
