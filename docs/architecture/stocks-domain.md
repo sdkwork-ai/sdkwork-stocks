@@ -127,10 +127,12 @@ needs a rolling-volume baseline and is reported as unsupported rather than
 false-firing.
 
 After evaluation, `deliver_once` marks `inbox` events `delivered` (the app reads
-them from `/alerts/events`) and sends other channels through
-`SDKWORK_STOCKS_ALERT_WEBHOOK_URL`. Webhook failures retry with bounded backoff
-(60/120/300/600/1800s) and become `failed` after five attempts; when no webhook
-is configured events stay `pending` with a diagnostic `last_error`. The
+them from `/alerts/events`) and sends other channels through the generic
+`SDKWORK_STOCKS_ALERT_WEBHOOK_URL`; `email` prefers its dedicated
+`SDKWORK_STOCKS_ALERT_EMAIL_WEBHOOK_URL` and falls back to the generic endpoint.
+Webhook failures retry with bounded backoff (60/120/300/600/1800s) and become
+`failed` after five attempts; when no endpoint is configured events stay
+`pending` with a diagnostic `last_error` naming the expected environment key. The
 inbox-to-user notification bridge is still pending.
 
 The generated TypeScript families live in

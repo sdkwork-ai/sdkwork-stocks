@@ -52,6 +52,10 @@ pub async fn deliver_once(pool: &PgPool) -> Result<DeliveryReport, DeliveryError
         .ok()
         .map(|value| value.trim().to_owned())
         .filter(|value| !value.is_empty());
+    let email_webhook_url = env::var("SDKWORK_STOCKS_ALERT_EMAIL_WEBHOOK_URL")
+        .ok()
+        .map(|value| value.trim().to_owned())
+        .filter(|value| !value.is_empty());
     let client = Client::builder()
         .timeout(std::time::Duration::from_secs(10))
         .build()?;
@@ -66,11 +70,19 @@ pub async fn deliver_once(pool: &PgPool) -> Result<DeliveryReport, DeliveryError
             report.delivered += 1;
             continue;
         }
-        let Some(url) = webhook_url.as_deref() else {
+        let Some(url) = resolve_delivery_endpoint(
+            &channel,
+            webhook_url.as_deref(),
+            email_webhook_url.as_deref(),
+        ) else {
+            let error = format!(
+                "delivery adapter not configured: set {}",
+                endpoint_env_name(&channel)
+            );
             sqlx::query(
                 "UPDATE stock_alert_event SET last_error = $1, updated_at = $2 WHERE id = $3",
             )
-            .bind("delivery adapter not configured: set SDKWORK_STOCKS_ALERT_WEBHOOK_URL")
+            .bind(&error)
             .bind(&now_text)
             .bind(&event_id)
             .execute(pool)
@@ -156,6 +168,28 @@ async fn mark_retry(
     Ok(())
 }
 
+/// Email uses its dedicated endpoint when configured, otherwise the generic
+/// webhook; other channels only use the generic endpoint.
+fn resolve_delivery_endpoint<'a>(
+    channel: &str,
+    generic: Option<&'a str>,
+    email: Option<&'a str>,
+) -> Option<&'a str> {
+    if channel == "email" {
+        email.or(generic)
+    } else {
+        generic
+    }
+}
+
+fn endpoint_env_name(channel: &str) -> &'static str {
+    if channel == "email" {
+        "SDKWORK_STOCKS_ALERT_EMAIL_WEBHOOK_URL (or SDKWORK_STOCKS_ALERT_WEBHOOK_URL)"
+    } else {
+        "SDKWORK_STOCKS_ALERT_WEBHOOK_URL"
+    }
+}
+
 fn backoff(attempt: i32) -> Duration {
     let seconds = match attempt {
         1 => 60,
@@ -188,5 +222,22 @@ mod tests {
     fn error_detail_is_truncated_by_characters() {
         assert_eq!(truncate("abcdef", 3), "abc");
         assert_eq!(truncate("中文错误", 2), "中文");
+    }
+
+    #[test]
+    fn email_prefers_its_endpoint_and_falls_back_to_generic() {
+        assert_eq!(
+            super::resolve_delivery_endpoint("email", Some("generic"), Some("email")),
+            Some("email")
+        );
+        assert_eq!(
+            super::resolve_delivery_endpoint("email", Some("generic"), None),
+            Some("generic")
+        );
+        assert_eq!(
+            super::resolve_delivery_endpoint("webhook", Some("generic"), Some("email")),
+            Some("generic")
+        );
+        assert_eq!(super::resolve_delivery_endpoint("email", None, None), None);
     }
 }
