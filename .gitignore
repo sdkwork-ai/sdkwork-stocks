@@ -66,3 +66,7 @@ Thumbs.db
 *.sqlite
 *.sqlite3
 *.db
+
+# Local quote/verification cache (never committed)
+.cache/
+
