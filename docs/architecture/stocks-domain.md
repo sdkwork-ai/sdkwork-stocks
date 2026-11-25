@@ -78,7 +78,11 @@ Canonical Rust composition:
 | `sdkwork-stocks-alert-worker` | alert evaluation/delivery worker |
 
 The Assembly validator passes with two served route crates; `api:assembly:validate`
-is part of the release gate.
+is part of the release gate. App route permissions are registered through
+`specs/iam.module.manifest.json` (`stocks.watchlists.read/write`,
+`stocks.alerts.read/write`) and federated into the IAM catalog by
+`sdkwork-iam/tools/sync-app-module-manifests.mjs`; `pnpm test:contract:iam`
+asserts every route permission is declared.
 
 Public read surface is implemented in `crates/sdkwork-routes-stocks-open-api` with the
 authored contract at `apis/open-api/stocks/openapi.json`:
