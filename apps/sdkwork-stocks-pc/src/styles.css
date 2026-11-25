@@ -229,6 +229,49 @@ tbody tr.selected {
   padding: 0;
 }
 
+.list-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.watch-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #8fa3bf;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.watch-toggle input {
+  accent-color: #38bdf8;
+}
+
+.watch-cell {
+  width: 30px;
+  padding-right: 0;
+}
+
+.star {
+  border: 0;
+  background: transparent;
+  color: #475569;
+  font-size: 15px;
+  line-height: 1;
+  padding: 2px;
+  cursor: pointer;
+}
+
+.star:hover,
+.star:focus-visible {
+  color: #fbbf24;
+}
+
+.star.active {
+  color: #fbbf24;
+}
+
 .up {
   color: #34d399;
 }

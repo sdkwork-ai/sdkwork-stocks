@@ -11,6 +11,17 @@ import {
   type MarketRow,
 } from "../services/stocks";
 
+const WATCHLIST_KEY = "sdkwork.stocks.watchlist.v1";
+
+function readWatchlist(): string[] {
+  try {
+    const parsed: unknown = JSON.parse(localStorage.getItem(WATCHLIST_KEY) ?? "[]");
+    return Array.isArray(parsed) ? parsed.filter((value): value is string => typeof value === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
 const MARKETS: Array<{ value: "" | MarketCode; label: string }> = [
   { value: "", label: "全部市场" },
   { value: "CN_A", label: "A 股" },
@@ -53,6 +64,24 @@ export default function MarketPage() {
   const [bars, setBars] = useState<BarPoint[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [watchlist, setWatchlist] = useState<string[]>(readWatchlist);
+  const [watchOnly, setWatchOnly] = useState(false);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(WATCHLIST_KEY, JSON.stringify(watchlist));
+    } catch {
+      // Storage can be unavailable in private mode; the in-memory list still works.
+    }
+  }, [watchlist]);
+
+  const visibleRows = watchOnly ? rows.filter((row) => watchlist.includes(row.id)) : rows;
+
+  function toggleWatch(id: string) {
+    setWatchlist((current) =>
+      current.includes(id) ? current.filter((value) => value !== id) : [...current, id],
+    );
+  }
 
   useEffect(() => {
     let cancelled = false;
@@ -144,7 +173,17 @@ export default function MarketPage() {
         <section className="panel list-panel" aria-labelledby="list-title">
           <div className="panel-head">
             <h1 id="list-title">证券列表</h1>
-            <span className="muted">{loading ? "加载中…" : `${rows.length} 条`}</span>
+            <div className="list-actions">
+              <label className="watch-toggle">
+                <input
+                  type="checkbox"
+                  checked={watchOnly}
+                  onChange={(event) => setWatchOnly(event.target.checked)}
+                />
+                只看自选（{watchlist.length}）
+              </label>
+              <span className="muted">{loading ? "加载中…" : `${visibleRows.length} 条`}</span>
+            </div>
           </div>
           {error ? (
             <div className="error" role="alert">
@@ -155,6 +194,7 @@ export default function MarketPage() {
             <table>
               <thead>
                 <tr>
+                  <th scope="col" aria-label="自选" />
                   <th scope="col">代码</th>
                   <th scope="col">市场</th>
                   <th scope="col">最新价</th>
@@ -163,12 +203,26 @@ export default function MarketPage() {
                 </tr>
               </thead>
               <tbody>
-                {rows.map((row) => (
+                {visibleRows.map((row) => (
                   <tr
                     key={row.id}
                     className={selected?.id === row.id ? "selected" : undefined}
                     onClick={() => setSelected(row)}
                   >
+                    <td className="watch-cell">
+                      <button
+                        type="button"
+                        className={`star ${watchlist.includes(row.id) ? "active" : ""}`}
+                        aria-label={`${watchlist.includes(row.id) ? "移出" : "加入"}自选：${row.ticker}`}
+                        aria-pressed={watchlist.includes(row.id)}
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          toggleWatch(row.id);
+                        }}
+                      >
+                        ★
+                      </button>
+                    </td>
                     <td>
                       <button type="button" className="ticker" onClick={() => setSelected(row)}>
                         {row.ticker}
@@ -182,10 +236,10 @@ export default function MarketPage() {
                     <td>{formatCompactMinor(row.totalMarketCapMinor)}</td>
                   </tr>
                 ))}
-                {!loading && rows.length === 0 && !error ? (
+                {!loading && visibleRows.length === 0 && !error ? (
                   <tr>
-                    <td colSpan={5} className="empty">
-                      没有匹配的证券
+                    <td colSpan={6} className="empty">
+                      {watchOnly ? "自选为空，点击 ★ 添加" : "没有匹配的证券"}
                     </td>
                   </tr>
                 ) : null}

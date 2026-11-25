@@ -29,8 +29,10 @@ apps/sdkwork-stocks-pc/
   vite.config.ts
 ```
 
-`App.tsx` is the shell; `pages/MarketPage.tsx` owns the market browser UI and
-`services/stocks.ts` wraps the generated `sdkwork-stocks-open-sdk`. The SDK is a
+`App.tsx` is the shell; `pages/MarketPage.tsx` owns the market browser UI
+(market filter, search, quote table, anonymous local watchlist persisted in
+`localStorage`, daily sparkline) and `services/stocks.ts` wraps the generated
+`sdkwork-stocks-open-sdk`. The SDK is a
 workspace dependency; `build:sdk` runs before `typecheck`/`build` so `dist/`
 exports exist. Base URL comes from
 `VITE_SDKWORK_STOCKS_APPLICATION_PUBLIC_HTTP_URL` (fallback

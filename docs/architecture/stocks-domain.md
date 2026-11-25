@@ -148,8 +148,8 @@ Still planned:
 ### PC and H5 market browser
 
 `apps/sdkwork-stocks-pc` and `apps/sdkwork-stocks-h5` now render the same dark
-market browser (market filter, ticker/ISIN search, quote table, selected-
-instrument daily sparkline). Data flows only through
+market browser (market filter, ticker/ISIN search, quote table, anonymous local
+watchlist with a "only watchlist" filter, selected-instrument daily sparkline). Data flows only through
 `sdkwork-stocks-open-sdk` (`services/stocks.ts`); no raw HTTP or auth headers in
 components. Both surfaces build the linked SDK workspace package before
 typecheck/build and emit `dist/{standalone|cloud}/{dev|test|staging|demo|prod}`.

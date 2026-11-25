@@ -29,7 +29,8 @@ apps/sdkwork-stocks-h5/
 
 The H5 market browser reuses the PC page/service and generated
 `sdkwork-stocks-open-sdk`; the responsive layout collapses to a single column and
-keeps the same market filter, search, quote table and daily sparkline. Build and
+keeps the same market filter, search, quote table, anonymous local watchlist
+(localStorage) and daily sparkline. Build and
 typecheck first build the linked SDK workspace package. Base URL comes from
 `VITE_SDKWORK_STOCKS_APPLICATION_PUBLIC_HTTP_URL`.
 
