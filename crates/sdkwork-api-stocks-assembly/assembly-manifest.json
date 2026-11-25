@@ -1,0 +1,32 @@
+{
+  "kind": "sdkwork.api.assembly",
+  "schemaVersion": 1,
+  "applicationCode": "stocks",
+  "apiMode": "served",
+  "packageName": "sdkwork-api-stocks-assembly",
+  "crateDir": "crates/sdkwork-api-stocks-assembly",
+  "routeCrates": [
+    {
+      "packageName": "sdkwork-routes-stocks-app-api",
+      "memberDir": "crates/sdkwork-routes-stocks-app-api",
+      "libName": "sdkwork_routes_stocks_app_api",
+      "surface": "app-api",
+      "pathPrefix": null,
+      "mountOrder": 0,
+      "componentRef": "crates/sdkwork-routes-stocks-app-api/specs/component.spec.json",
+      "routeManifestRef": "apis/app-api/stocks/openapi.json",
+      "sourceRef": "crates/sdkwork-routes-stocks-app-api/Cargo.toml"
+    },
+    {
+      "packageName": "sdkwork-routes-stocks-open-api",
+      "memberDir": "crates/sdkwork-routes-stocks-open-api",
+      "libName": "sdkwork_routes_stocks_open_api",
+      "surface": "open-api",
+      "pathPrefix": null,
+      "mountOrder": 1,
+      "componentRef": "crates/sdkwork-routes-stocks-open-api/specs/component.spec.json",
+      "routeManifestRef": "apis/open-api/stocks/openapi.json",
+      "sourceRef": "crates/sdkwork-routes-stocks-open-api/Cargo.toml"
+    }
+  ]
+}

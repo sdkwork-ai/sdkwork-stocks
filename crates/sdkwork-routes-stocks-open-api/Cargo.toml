@@ -1,0 +1,20 @@
+[package]
+name = "sdkwork-routes-stocks-open-api"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+name = "sdkwork_routes_stocks_open_api"
+path = "src/lib.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+axum.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sdkwork-stocks-api.workspace = true

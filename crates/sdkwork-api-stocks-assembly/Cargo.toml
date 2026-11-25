@@ -1,0 +1,24 @@
+[package]
+name = "sdkwork-api-stocks-assembly"
+rust-version.workspace = true
+edition.workspace = true
+license.workspace = true
+version.workspace = true
+description = "Generated API assembly for sdkwork-stocks application HTTP plane."
+
+[lints]
+workspace = true
+
+[lib]
+name = "sdkwork_api_stocks_assembly"
+path = "src/lib.rs"
+
+[dependencies]
+axum.workspace = true
+tokio.workspace = true
+sdkwork-web-bootstrap.workspace = true
+sdkwork-web-core.workspace = true
+sdkwork-stocks-api.workspace = true
+sdkwork-iam-web-adapter.workspace = true
+sdkwork-routes-stocks-app-api.workspace = true
+sdkwork-routes-stocks-open-api.workspace = true

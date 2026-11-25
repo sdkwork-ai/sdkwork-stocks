@@ -5,27 +5,22 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 publish.workspace = true
+autobins = false
 
 [lib]
 name = "sdkwork_stocks_api"
 path = "src/lib.rs"
-
-[[bin]]
-name = "sdkwork-stocks-api"
-path = "src/main.rs"
 
 [lints]
 workspace = true
 
 [dependencies]
 axum.workspace = true
-tokio.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 sqlx.workspace = true
-uuid.workspace = true
 tracing.workspace = true
-tracing-subscriber.workspace = true
+uuid.workspace = true
 thiserror.workspace = true
 chrono.workspace = true
 sdkwork-web-core.workspace = true
@@ -34,4 +29,5 @@ sdkwork-iam-context-service.workspace = true
 
 [dev-dependencies]
 tokio = { workspace = true }
+sdkwork-api-stocks-assembly.workspace = true
 tower = { version = "0.5", features = ["util"] }

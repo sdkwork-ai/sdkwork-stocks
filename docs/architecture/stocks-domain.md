@@ -3,7 +3,7 @@
 - Module: `sdkwork-stocks`
 - Database module: `stocks` (`stock_` prefix, PostgreSQL, authoritative server)
 - Owner: `stocks-platform`
-- Status: initialization schema (14 tables) + instrument/index/source seeds
+- Status: initialization schema (15 tables) + instrument/index/source seeds
 
 ## Boundary
 
@@ -66,7 +66,21 @@ provider feed -> stock_quote_source (entitlement) -> stock_ingest_checkpoint (cu
 
 ## API surface
 
-Public read surface is implemented in `crates/sdkwork-stocks-api` (axum + sqlx) with the
+Canonical Rust composition:
+
+| Crate | Responsibility |
+| --- | --- |
+| `sdkwork-stocks-api` | shared store, response envelope, ProblemDetail mapping and IAM subject helper |
+| `sdkwork-routes-stocks-open-api` | authored `/open/v3/api/stocks/*` router + gateway mount |
+| `sdkwork-routes-stocks-app-api` | authored `/app/v3/api/stocks/*` watchlist/alert router + gateway mount |
+| `sdkwork-api-stocks-assembly` | assembly manifest, route ownership and merged router |
+| `sdkwork-stocks-http-host` | standalone HTTP binary (`sdkwork-stocks-api`) |
+| `sdkwork-stocks-alert-worker` | alert evaluation/delivery worker |
+
+The Assembly validator passes with two served route crates; `api:assembly:validate`
+is part of the release gate.
+
+Public read surface is implemented in `crates/sdkwork-routes-stocks-open-api` with the
 authored contract at `apis/open-api/stocks/openapi.json`:
 
 | Endpoint | Purpose |

@@ -6,7 +6,8 @@
 
 use axum::body::Body;
 use axum::http::{Request, StatusCode};
-use sdkwork_stocks_api::{build_router, routes::AppState, StocksStore};
+use sdkwork_api_stocks_assembly::{build_router, StocksApiState};
+use sdkwork_stocks_api::StocksStore;
 use sqlx::postgres::PgPoolOptions;
 use sqlx::Row;
 use tower::ServiceExt;
@@ -95,7 +96,7 @@ async fn public_stocks_api_lists_instruments_and_quotes() {
     .await
     .expect("seed stocks data");
 
-    let app = build_router(AppState {
+    let app = build_router(StocksApiState {
         store: StocksStore::new(pool.clone()),
         resolver: sdkwork_iam_web_adapter::IamWebRequestContextResolver::new(None),
     });

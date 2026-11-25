@@ -1,0 +1,24 @@
+[package]
+name = "sdkwork-stocks-http-host"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "sdkwork-stocks-api"
+path = "src/main.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+axum.workspace = true
+tokio.workspace = true
+sdkwork-iam-web-adapter.workspace = true
+sqlx.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+sdkwork-api-stocks-assembly.workspace = true
+sdkwork-stocks-api.workspace = true

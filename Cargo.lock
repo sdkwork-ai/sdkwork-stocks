@@ -2042,6 +2042,20 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "94143f37725109f92c262ed2cf5e59bce7498c01bcc1502d7b9afe439a4e9f49"
 
 [[package]]
+name = "sdkwork-api-stocks-assembly"
+version = "0.1.0"
+dependencies = [
+ "axum",
+ "sdkwork-iam-web-adapter",
+ "sdkwork-routes-stocks-app-api",
+ "sdkwork-routes-stocks-open-api",
+ "sdkwork-stocks-api",
+ "sdkwork-web-bootstrap",
+ "sdkwork-web-core",
+ "tokio",
+]
+
+[[package]]
 name = "sdkwork-database-config"
 version = "0.1.0"
 dependencies = [
@@ -2159,6 +2173,29 @@ dependencies = [
 ]
 
 [[package]]
+name = "sdkwork-routes-stocks-app-api"
+version = "0.1.0"
+dependencies = [
+ "axum",
+ "chrono",
+ "sdkwork-iam-web-adapter",
+ "sdkwork-stocks-api",
+ "serde",
+ "serde_json",
+ "uuid",
+]
+
+[[package]]
+name = "sdkwork-routes-stocks-open-api"
+version = "0.1.0"
+dependencies = [
+ "axum",
+ "sdkwork-stocks-api",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "sdkwork-stocks-alert-worker"
 version = "0.1.0"
 dependencies = [
@@ -2179,6 +2216,7 @@ version = "0.1.0"
 dependencies = [
  "axum",
  "chrono",
+ "sdkwork-api-stocks-assembly",
  "sdkwork-iam-context-service",
  "sdkwork-iam-web-adapter",
  "sdkwork-web-core",
@@ -2189,8 +2227,21 @@ dependencies = [
  "tokio",
  "tower",
  "tracing",
- "tracing-subscriber",
  "uuid",
+]
+
+[[package]]
+name = "sdkwork-stocks-http-host"
+version = "0.1.0"
+dependencies = [
+ "axum",
+ "sdkwork-api-stocks-assembly",
+ "sdkwork-iam-web-adapter",
+ "sdkwork-stocks-api",
+ "sqlx",
+ "tokio",
+ "tracing",
+ "tracing-subscriber",
 ]
 
 [[package]]
