@@ -153,6 +153,20 @@ async fn public_stocks_api_lists_instruments_and_quotes() {
     assert_eq!(payload["data"]["items"][0]["tradeDate"], "2026-11-24");
     assert_eq!(payload["data"]["items"][0]["closeMinor"], "1234");
 
+    let alert_events_without_auth = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .uri("/app/v3/api/stocks/alerts/events")
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await
+        .expect("alert events route");
+    // Static /alerts/events must win over /alerts/{ruleId}; the auth guard runs
+    // before the handler, so a missing dual-token pair yields 401 rather than 405.
+    assert_eq!(alert_events_without_auth.status(), StatusCode::UNAUTHORIZED);
+
     let missing = app
         .oneshot(
             Request::builder()
