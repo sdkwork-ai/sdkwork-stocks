@@ -121,8 +121,16 @@ test('index members resolve to instruments and cover the published indices', () 
     memberIndexes.add(match[2]);
   }
   assert.ok(rows > 0, 'index member seed must not be empty');
-  // The A-share benchmark family is published by the source and must be covered.
+  // The benchmark family must be covered across all three markets, not just A-shares.
   assert.ok(memberIndexes.size >= 6, `expected at least 6 covered indices, got ${memberIndexes.size}`);
+  const coveredCodes = new Set();
+  for (const line of indices.split(/\r?\n/u)) {
+    const code = line.match(/^\s*\('(stock-index-[^']+)', '[^']+', '(?:CN_A|HK|US)', '([^']+)'/u);
+    if (code && memberIndexes.has(code[1])) coveredCodes.add(code[2]);
+  }
+  for (const expected of ['000300', 'HSI', 'HSCEI', 'SPX', 'DJI']) {
+    assert.ok(coveredCodes.has(expected), `index ${expected} must carry constituents`);
+  }
 });
 
 test('database contract exposes the market-data tables', () => {

@@ -44,6 +44,7 @@ const MANIFEST = path.join(
 const TENANT = "100001";
 const SNAPSHOT = "2026-11-27T00:00:00Z";
 const SOURCE = "eastmoney:index-component";
+const WIKI_SOURCE = "wikipedia:index-constituents";
 const ENDPOINT = "https://datacenter-web.eastmoney.com/api/data/v1/get";
 const HEADERS = {
   "User-Agent": "Mozilla/5.0 (compatible; SDKWorkCompanyDirectory/1.0)",
@@ -51,6 +52,51 @@ const HEADERS = {
 };
 const PAGE_SIZE = 500;
 const MAX_ATTEMPTS = 4;
+
+/**
+ * Index families the A-share constituent endpoint does not publish, read from the
+ * maintained constituent tables on Wikipedia instead.
+ *
+ * `tickerPrefix` strips the exchange namespace the table uses (`SEHK: 700`), and
+ * `padTo` restores the zero-padded width this library stores HK codes at. The
+ * columns are identified by position because the tables are stable but their
+ * headers are not machine-addressable.
+ */
+const WIKI_INDICES = [
+  {
+    indexCode: "HSI",
+    market: "HK",
+    url: "https://en.wikipedia.org/wiki/Hang_Seng_Index",
+    tableIndex: 2,
+    tickerColumn: 0,
+    tickerPrefix: "SEHK:",
+    padTo: 5,
+  },
+  {
+    indexCode: "HSCEI",
+    market: "HK",
+    url: "https://en.wikipedia.org/wiki/Hang_Seng_China_Enterprises_Index",
+    tableIndex: 0,
+    tickerColumn: 0,
+    tickerPrefix: "SEHK:",
+    padTo: 5,
+    weightColumn: 2,
+  },
+  {
+    indexCode: "SPX",
+    market: "US",
+    url: "https://en.wikipedia.org/wiki/List_of_S%26P_500_companies",
+    tableIndex: 0,
+    tickerColumn: 0,
+  },
+  {
+    indexCode: "DJI",
+    market: "US",
+    url: "https://en.wikipedia.org/wiki/List_of_Dow_Jones_Industrial_Average_companies",
+    tableIndex: 0,
+    tickerColumn: 2,
+  },
+];
 
 function parseArgs(argv) {
   const options = { offline: false, check: false, refresh: false };
@@ -168,23 +214,104 @@ async function fetchMembers(indexCode, options) {
   return { rows: collected, published };
 }
 
+/**
+ * Read one index's constituent table from Wikipedia.
+ *
+ * @returns {Promise<{rows: Array<{ticker: string, weightBps: number|null}>, published: boolean}>}
+ */
+async function fetchWikiMembers(spec, options) {
+  const cachePath = path.join(CACHE_DIR, `wiki-${spec.indexCode}.json`);
+  if (!options.refresh && existsSync(cachePath)) {
+    try {
+      const cached = JSON.parse(readFileSync(cachePath, "utf8"));
+      return { rows: cached.rows ?? [], published: cached.published ?? true };
+    } catch {
+      // fall through to fetch
+    }
+  }
+  if (options.offline) return { rows: [], published: false };
+
+  let html = null;
+  let lastError = null;
+  for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt += 1) {
+    try {
+      const response = await fetch(spec.url, { headers: { "User-Agent": HEADERS["User-Agent"] } });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      html = await response.text();
+      lastError = null;
+      break;
+    } catch (error) {
+      lastError = error;
+      if (attempt < MAX_ATTEMPTS) await sleep(400 * 2 ** (attempt - 1));
+    }
+  }
+  if (lastError) throw new Error(`${spec.indexCode}: ${lastError.message}`);
+
+  const tables = [...html.matchAll(/<table[^>]*wikitable[\s\S]*?<\/table>/gu)].map((m) => m[0]);
+  const table = tables[spec.tableIndex];
+  if (!table) {
+    mkdirSync(CACHE_DIR, { recursive: true });
+    writeFileSync(cachePath, `${JSON.stringify({ rows: [], published: false })}\n`);
+    return { rows: [], published: false };
+  }
+
+  const rows = [];
+  const tableRows = [...table.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/gu)].map((m) => m[1]);
+  for (const [index, rowHtml] of tableRows.entries()) {
+    // Row 0 is the header.
+    if (index === 0) continue;
+    const cells = [...rowHtml.matchAll(/<t[hd][^>]*>([\s\S]*?)<\/t[hd]>/gu)].map((m) =>
+      stripHtml(m[1]),
+    );
+    const raw = cells[spec.tickerColumn];
+    if (!raw) continue;
+    let ticker = raw;
+    if (spec.tickerPrefix && ticker.startsWith(spec.tickerPrefix)) {
+      ticker = ticker.slice(spec.tickerPrefix.length);
+    }
+    ticker = ticker.trim();
+    if (!ticker) continue;
+    if (spec.padTo && /^\d+$/u.test(ticker)) ticker = ticker.padStart(spec.padTo, "0");
+    let weightBps = null;
+    if (spec.weightColumn !== undefined) {
+      const weight = Number(cells[spec.weightColumn]);
+      if (Number.isFinite(weight) && weight > 0) weightBps = Math.min(10_000, Math.round(weight * 100));
+    }
+    rows.push({ ticker, weightBps });
+  }
+
+  const result = { rows, published: rows.length > 0 };
+  mkdirSync(CACHE_DIR, { recursive: true });
+  writeFileSync(cachePath, `${JSON.stringify(result)}\n`);
+  return result;
+}
+
+function stripHtml(value) {
+  return value
+    .replace(/<[^>]+>/gu, "")
+    .replace(/&amp;/gu, "&")
+    .replace(/&nbsp;/gu, " ")
+    .replace(/&#160;/gu, " ")
+    .trim();
+}
+
 function render(indexMembers, coverage) {
   const lines = [
     "-- Benchmark index constituents, resolved against the instrument master.",
     "-- Generated by tools/stock_index_member_import.mjs. Do not hand-edit.",
     `-- snapshot: ${SNAPSHOT}`,
-    `-- source: ${SOURCE}`,
+    `-- source: ${SOURCE} (A-share indices), ${WIKI_SOURCE} (Hang Seng and US indices)`,
     `-- rows: ${indexMembers.length}`,
     "--",
     "-- Covered: " + (coverage.covered.map((c) => `${c.code}=${c.members}`).join(", ") || "none"),
-    "-- Not published by the source (no members written): " +
+    "-- Not published by either source (no members written): " +
       (coverage.uncovered.map((c) => c.code).join(", ") || "none"),
     "",
   ];
   if (indexMembers.length === 0) return lines.join("\n");
   const values = indexMembers.map(
     (row) =>
-      `    (${sqlText(row.id)}, ${sqlText(TENANT)}, ${sqlText(row.indexId)}, ${sqlText(row.instrumentId)}, ${sqlNullableInt(row.weightBps)}, ${sqlText(SNAPSHOT)}, NULL, ${sqlText(SOURCE)}, ${sqlText(SNAPSHOT)}, ${sqlText(SNAPSHOT)})`,
+      `    (${sqlText(row.id)}, ${sqlText(TENANT)}, ${sqlText(row.indexId)}, ${sqlText(row.instrumentId)}, ${sqlNullableInt(row.weightBps)}, ${sqlText(SNAPSHOT)}, NULL, ${sqlText(row.source ?? SOURCE)}, ${sqlText(SNAPSHOT)}, ${sqlText(SNAPSHOT)})`,
   );
   lines.push(
     "INSERT INTO stock_index_member (",
@@ -225,26 +352,34 @@ async function main() {
   let unresolved = 0;
 
   for (const index of indices) {
-    const { rows, published } = await fetchMembers(index.code, options);
+    // The A-share endpoint publishes the domestic index family; the Hang Seng and
+    // US families come from their maintained constituent tables instead.
+    const wikiSpec = WIKI_INDICES.find((spec) => spec.indexCode === index.code);
+    const { rows, published } = wikiSpec
+      ? await fetchWikiMembers(wikiSpec, options)
+      : await fetchMembers(index.code, options);
     if (!published) {
       coverage.uncovered.push(index);
       continue;
     }
     let members = 0;
     for (const row of rows) {
-      const ticker = String(row.SECURITY_CODE ?? "").trim();
+      // The two sources name the ticker differently: `SECURITY_CODE` from the
+      // endpoint, `ticker` from the parsed table.
+      const ticker = String(row.SECURITY_CODE ?? row.ticker ?? "").trim();
       if (!ticker) continue;
-      const instrumentId = instrumentIndex.get(`${index.market}|${ticker}`);
-      if (!instrumentId) {
+      if (!instrumentIndex.has(`${index.market}|${ticker}`)) {
         unresolved += 1;
         continue;
       }
+      const instrumentId = instrumentIndex.get(`${index.market}|${ticker}`);
       const key = `${index.id}|${instrumentId}|${SNAPSHOT}`;
       indexMembers.push({
         id: `stock-index-member-${hash(key)}`,
         indexId: index.id,
         instrumentId,
-        weightBps: null,
+        weightBps: row.weightBps ?? null,
+        source: wikiSpec ? WIKI_SOURCE : SOURCE,
       });
       members += 1;
     }

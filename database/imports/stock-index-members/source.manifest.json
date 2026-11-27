@@ -30,19 +30,31 @@
     {
       "code": "000905",
       "members": 500
+    },
+    {
+      "code": "HSI",
+      "members": 84
+    },
+    {
+      "code": "HSCEI",
+      "members": 50
+    },
+    {
+      "code": "SPX",
+      "members": 502
+    },
+    {
+      "code": "DJI",
+      "members": 30
     }
   ],
   "uncovered": [
-    "HSI",
-    "HSCEI",
     "HSTECH",
     "IXIC",
-    "SPX",
-    "DJI",
     "RUT"
   ],
-  "unresolvedMembers": 40,
-  "members": 3643,
+  "unresolvedMembers": 42,
+  "members": 4309,
   "seedFile": "database/seeds/common/005_stock_index_members.sql",
-  "seedChecksum": "sha256:3f5488fb4f49680892e52d39a2100e65b7d8e1ecb62655a8714907e842fb71d2"
+  "seedChecksum": "sha256:1ce45db83b227c376ed46fe49f94e08363d9e6384784e5399e7c0459e49a59e8"
 }
