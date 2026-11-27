@@ -70,7 +70,7 @@ export async function loadMarket(marketCode?: MarketCode, query?: string): Promi
 }
 
 export async function loadBars(instrumentId: string): Promise<BarPoint[]> {
-  const page = await stocksClient.stocks.quotes.daily.list(instrumentId, { limit: 90 });
+  const page = await stocksClient.stocks.quotes.daily.list(instrumentId, { pageSize: 90 });
   return (page.items ?? [])
     .map((item) => ({
       tradeDate: text(item.tradeDate),

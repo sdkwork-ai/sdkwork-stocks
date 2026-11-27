@@ -64,7 +64,7 @@
     },
     {
       "path": "src/api/stocks.ts",
-      "sha256": "6e94fb595c462bffafbd292f5a9a066e2ad5fdd9bf85aa935c08dec2680961aa"
+      "sha256": "713366bc99938be35889526802f4067b0e329ea08a516e5d3111fac060c70a10"
     },
     {
       "path": "src/auth/index.ts",

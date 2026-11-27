@@ -240,7 +240,7 @@ const paths = {
       pathParam("instrumentId"),
       query("from", { type: "string", format: "date" }),
       query("to", { type: "string", format: "date" }),
-      query("limit", { type: "integer", minimum: 1, maximum: 500, default: 120 }),
+      query("page_size", { type: "integer", minimum: 1, maximum: 200, default: 120 }),
     ]),
   },
 };

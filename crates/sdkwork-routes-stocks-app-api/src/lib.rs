@@ -149,7 +149,8 @@ pub struct UpdateAlertRuleBody {
 #[derive(Debug, Deserialize)]
 pub struct AlertEventsQuery {
     pub status: Option<String>,
-    pub limit: Option<i64>,
+    /// Bounds the events returned; a list bound is a page size, not `limit`.
+    pub page_size: Option<i64>,
 }
 
 const ALERT_RULE_TYPES: [&str; 5] = [
@@ -399,7 +400,7 @@ async fn list_alert_events(
             ));
         }
     }
-    let limit = params.limit.unwrap_or(50).clamp(1, 200);
+    let limit = params.page_size.unwrap_or(50).clamp(1, 200);
     let subject = current_subject(&state, &headers).await?;
     let items = state
         .store

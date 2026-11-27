@@ -326,7 +326,7 @@ const paths = {
     get: operation("alerts.events.list", {
       parameters: [
         query("status", { type: "string", enum: ["pending", "delivered", "failed"] }),
-        query("limit", { type: "integer", minimum: 1, maximum: 200, default: 50 }),
+        query("page_size", { type: "integer", minimum: 1, maximum: 200, default: 50 }),
       ],
       responses: { ...ok("SdkWorkListResponse"), ...problemResponses() },
     }),

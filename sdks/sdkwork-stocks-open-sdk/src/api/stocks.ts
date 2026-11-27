@@ -36,7 +36,7 @@ export class StocksRankingsApi {
 export interface StocksQuotesDailyListParams {
   from_?: string;
   to?: string;
-  limit?: number;
+  pageSize?: number;
 }
 
 export class StocksQuotesDailyApi {
@@ -52,7 +52,7 @@ export class StocksQuotesDailyApi {
     const query = buildQueryString([
       { name: 'from', value: params?.from_, style: 'form', explode: true, allowReserved: false },
       { name: 'to', value: params?.to, style: 'form', explode: true, allowReserved: false },
-      { name: 'limit', value: params?.limit, style: 'form', explode: true, allowReserved: false },
+      { name: 'page_size', value: params?.pageSize, style: 'form', explode: true, allowReserved: false },
     ]);
     return this.client.request<SdkWorkPageData>(appendQueryString(customApiPath(`/instruments/${serializePathParameter(instrumentId, { name: 'instrumentId', style: 'simple', explode: false })}/quotes/daily`), query), { ...(requestOptions?.signal !== undefined ? { signal: requestOptions.signal } : {}), ...(requestOptions?.timeout !== undefined ? { timeout: requestOptions.timeout } : {}), method: 'GET' as any, skipAuth: true, sdkworkUnwrapKind: 'page' });
   }

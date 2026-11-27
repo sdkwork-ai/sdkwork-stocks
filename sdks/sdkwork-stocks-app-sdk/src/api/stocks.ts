@@ -6,7 +6,7 @@ import type { SdkWorkPageData, StockAlertRuleCommand, StockAlertRulePatchCommand
 
 export interface StocksAlertsEventsListParams {
   status?: 'pending' | 'delivered' | 'failed';
-  limit?: number;
+  pageSize?: number;
 }
 
 export class StocksAlertsEventsApi {
@@ -21,7 +21,7 @@ export class StocksAlertsEventsApi {
   async list(params?: StocksAlertsEventsListParams, requestOptions?: ApiRequestOptions): Promise<SdkWorkPageData> {
     const query = buildQueryString([
       { name: 'status', value: params?.status, style: 'form', explode: true, allowReserved: false },
-      { name: 'limit', value: params?.limit, style: 'form', explode: true, allowReserved: false },
+      { name: 'page_size', value: params?.pageSize, style: 'form', explode: true, allowReserved: false },
     ]);
     return this.client.request<SdkWorkPageData>(appendQueryString(appApiPath(`/stocks/alerts/events`), query), { ...(requestOptions?.signal !== undefined ? { signal: requestOptions.signal } : {}), ...(requestOptions?.timeout !== undefined ? { timeout: requestOptions.timeout } : {}), method: 'GET' as any, sdkworkUnwrapKind: 'page' });
   }

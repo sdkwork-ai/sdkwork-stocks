@@ -79,7 +79,8 @@ pub struct RankingsQuery {
 pub struct DailyBarsQuery {
     pub from: Option<String>,
     pub to: Option<String>,
-    pub limit: Option<i64>,
+    /// Bounds the bars returned; a list bound is a page size, not `limit`.
+    pub page_size: Option<i64>,
 }
 
 /// Public market-data read surface. Prices and bars are licensed by
@@ -206,7 +207,7 @@ async fn list_daily_bars(
     Path(instrument_id): Path<String>,
     Query(params): Query<DailyBarsQuery>,
 ) -> Result<Json<Value>, StocksApiError> {
-    let limit = params.limit.unwrap_or(120).clamp(1, 500);
+    let limit = params.page_size.unwrap_or(120).clamp(1, 200);
     let items = state
         .store
         .list_daily_bars(

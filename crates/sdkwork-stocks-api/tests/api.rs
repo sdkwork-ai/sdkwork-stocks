@@ -144,7 +144,7 @@ async fn public_stocks_api_lists_instruments_and_quotes() {
         .clone()
         .oneshot(
             Request::builder()
-                .uri("/open/v3/api/stocks/instruments/instrument-1/quotes/daily?limit=10")
+                .uri("/open/v3/api/stocks/instruments/instrument-1/quotes/daily?page_size=10")
                 .body(Body::empty())
                 .unwrap(),
         )
