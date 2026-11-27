@@ -3,12 +3,12 @@
   "kind": "sdkwork.stocks.instrument-import",
   "source": "../sdkwork-company/database/seeds/common/009_listed_company_listings.sql",
   "snapshot": "2026-11-02T00:00:00Z",
-  "instruments": 13953,
+  "instruments": 13954,
   "byMarket": {
     "CN_A": 5584,
     "HK": 2766,
-    "US": 5603
+    "US": 5604
   },
-  "checksum": "sha256:32084420e24d141a692bdf45b18b34d33540feb25005ee3e836b4c073ecec14d",
-  "generatedAt": "2026-11-27T17:39:57.258Z"
+  "checksum": "sha256:f77727733e9989932296d01f9c38066a6774fe19fab4b5dcdd31cb9a1a71590e",
+  "generatedAt": "2026-11-27T20:14:14.623Z"
 }

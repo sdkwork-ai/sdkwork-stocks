@@ -41,7 +41,7 @@
     },
     {
       "code": "SPX",
-      "members": 502
+      "members": 503
     },
     {
       "code": "DJI",
@@ -53,8 +53,8 @@
     "IXIC",
     "RUT"
   ],
-  "unresolvedMembers": 42,
-  "members": 4309,
+  "unresolvedMembers": 41,
+  "members": 4310,
   "seedFile": "database/seeds/common/005_stock_index_members.sql",
-  "seedChecksum": "sha256:1ce45db83b227c376ed46fe49f94e08363d9e6384784e5399e7c0459e49a59e8"
+  "seedChecksum": "sha256:5ded0ce12e0080cebec903268c6b529a33763e7cf6a37c31e478321c72168459"
 }

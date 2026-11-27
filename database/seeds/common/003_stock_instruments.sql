@@ -3,7 +3,7 @@
 -- Do not hand-edit; rerun the importer after the company directory snapshot changes.
 -- source: ../sdkwork-company/database/seeds/common/009_listed_company_listings.sql
 -- snapshot: 2026-11-02T00:00:00Z
--- rows: 13953
+-- rows: 13954
 
 INSERT INTO stock_instrument (
     id, tenant_id, company_id, listing_id, market_code, exchange_code,
@@ -9323,6 +9323,7 @@ VALUES
     ('stock-instrument-us-cbll', '100001', 'company-listed-us-cbll', 'company-listing-us-cbll', 'US', 'NASDAQ', 'GLOBAL_SELECT', 'CBLL', NULL, 'CeriBell, Inc.', 'common_stock', 'ordinary', 'USD', 1, '1', '2024-10-11', NULL, TRUE, 'active', 'company:listed-directory', '2026-11-02T00:00:00Z', '2026-11-02T00:00:00Z'),
     ('stock-instrument-us-cbna', '100001', 'company-listed-us-cbna', 'company-listing-us-cbna', 'US', 'NYSE', 'MAIN', 'CBNA', NULL, 'Chain Bridge Bancorp, Inc. Class A', 'common_stock', 'ordinary', 'USD', 1, '1', '2024-10-04', NULL, TRUE, 'active', 'company:listed-directory', '2026-11-02T00:00:00Z', '2026-11-02T00:00:00Z'),
     ('stock-instrument-us-cbnk', '100001', 'company-listed-us-cbnk', 'company-listing-us-cbnk', 'US', 'NASDAQ', 'GLOBAL_SELECT', 'CBNK', NULL, 'Capital Bancorp, Inc.', 'common_stock', 'ordinary', 'USD', 1, '1', '2018-09-26', NULL, TRUE, 'active', 'company:listed-directory', '2026-11-02T00:00:00Z', '2026-11-02T00:00:00Z'),
+    ('stock-instrument-us-cboe', '100001', 'company-listed-us-cboe', 'company-listing-us-cboe', 'US', 'CBOE_BZX', 'BZX', 'CBOE', NULL, 'Cboe Global Markets, Inc.', 'common_stock', 'ordinary', 'USD', 1, '1', '2010-06-15', NULL, TRUE, 'active', 'company:listed-directory', '2026-11-02T00:00:00Z', '2026-11-02T00:00:00Z'),
     ('stock-instrument-us-cbre', '100001', 'company-listed-us-cbre', 'company-listing-us-cbre', 'US', 'NYSE', 'MAIN', 'CBRE', NULL, 'CBRE Group Inc', 'common_stock', 'ordinary', 'USD', 1, '1', '2004-06-10', NULL, TRUE, 'active', 'company:listed-directory', '2026-11-02T00:00:00Z', '2026-11-02T00:00:00Z'),
     ('stock-instrument-us-cbrl', '100001', 'company-listed-us-cbrl', 'company-listing-us-cbrl', 'US', 'NASDAQ', 'GLOBAL_SELECT', 'CBRL', NULL, 'Cracker Barrel Old Country Store, Inc.', 'common_stock', 'ordinary', 'USD', 1, '1', '1981-11-01', NULL, TRUE, 'active', 'company:listed-directory', '2026-11-02T00:00:00Z', '2026-11-02T00:00:00Z'),
     ('stock-instrument-us-cbrs', '100001', 'company-listed-us-cbrs', 'company-listing-us-cbrs', 'US', 'NASDAQ', 'GLOBAL_SELECT', 'CBRS', NULL, 'Cerebras Systems Inc. Class A', 'common_stock', 'ordinary', 'USD', 1, '1', '2026-05-14', NULL, TRUE, 'active', 'company:listed-directory', '2026-11-02T00:00:00Z', '2026-11-02T00:00:00Z'),
