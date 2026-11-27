@@ -6,6 +6,7 @@ use serde_json::Value;
 
 use sdkwork_stocks_api::api_response::{success_item, success_page};
 use sdkwork_stocks_api::error::StocksApiError;
+use sdkwork_stocks_api::ranking::RankingMetric;
 use sdkwork_stocks_api::store::StocksStore;
 use sdkwork_web_core::WebRequestContext;
 
@@ -33,6 +34,7 @@ pub const HTTP_ROUTES: &[(&str, &str)] = &[
     ("GET", "/open/v3/api/stocks/instruments"),
     ("GET", "/open/v3/api/stocks/instruments/{instrumentId}"),
     ("GET", "/open/v3/api/stocks/quotes/snapshots"),
+    ("GET", "/open/v3/api/stocks/rankings"),
     (
         "GET",
         "/open/v3/api/stocks/instruments/{instrumentId}/quotes/daily",
@@ -58,6 +60,21 @@ pub struct SnapshotsQuery {
     pub instrument_ids: String,
 }
 
+/// Leaderboard request.
+///
+/// `metric` and `order` are validated against a closed set before any SQL is
+/// built, so a caller cannot steer the `ORDER BY`.
+#[derive(Debug, Deserialize)]
+pub struct RankingsQuery {
+    /// `change` (default), `market_cap`, or `amount`.
+    pub metric: Option<String>,
+    /// `desc` (default) or `asc`; `asc` on `change` is the top-losers board.
+    pub order: Option<String>,
+    pub market_code: Option<String>,
+    pub page: Option<i64>,
+    pub page_size: Option<i64>,
+}
+
 #[derive(Debug, Deserialize)]
 pub struct DailyBarsQuery {
     pub from: Option<String>,
@@ -75,6 +92,7 @@ pub fn build_router(state: OpenApiState) -> Router {
             get(retrieve_instrument),
         )
         .route("/open/v3/api/stocks/quotes/snapshots", get(list_snapshots))
+        .route("/open/v3/api/stocks/rankings", get(list_rankings))
         .route(
             "/open/v3/api/stocks/instruments/{instrumentId}/quotes/daily",
             get(list_daily_bars),
@@ -100,6 +118,47 @@ async fn list_instruments(
             TENANT_ID,
             params.market_code.as_deref(),
             params.q.as_deref(),
+            page,
+            page_size,
+            request_locale(context.as_ref()),
+        )
+        .await?;
+    Ok(success_page(items, page, page_size, total))
+}
+
+async fn list_rankings(
+    State(state): State<OpenApiState>,
+    context: Option<Extension<WebRequestContext>>,
+    Query(params): Query<RankingsQuery>,
+) -> Result<Json<Value>, StocksApiError> {
+    let metric = params
+        .metric
+        .as_deref()
+        .map_or(Ok(RankingMetric::Change), |value| {
+            RankingMetric::parse(value).ok_or_else(|| {
+                StocksApiError::BadRequest(format!(
+                    "unsupported metric {value:?}; expected one of change, market_cap, amount"
+                ))
+            })
+        })?;
+    let descending = match params.order.as_deref().map(str::trim) {
+        None | Some("") | Some("desc") => true,
+        Some("asc") => false,
+        Some(other) => {
+            return Err(StocksApiError::BadRequest(format!(
+                "unsupported order {other:?}; expected asc or desc"
+            )));
+        }
+    };
+    let page = params.page.unwrap_or(1).max(1);
+    let page_size = params.page_size.unwrap_or(20).clamp(1, 200);
+    let (items, total) = state
+        .store
+        .list_rankings(
+            TENANT_ID,
+            params.market_code.as_deref(),
+            metric.order_expression(descending),
+            metric.presence_expression(),
             page,
             page_size,
             request_locale(context.as_ref()),

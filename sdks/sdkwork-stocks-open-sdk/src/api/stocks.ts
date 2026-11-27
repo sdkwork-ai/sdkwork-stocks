@@ -4,6 +4,35 @@ import type { ApiRequestOptions, HttpClient } from '../http/client';
 import type { SdkWorkPageData } from '../types';
 
 
+export interface StocksRankingsListParams {
+  metric?: 'change' | 'market_cap' | 'amount';
+  order?: 'asc' | 'desc';
+  marketCode?: string;
+  page?: number;
+  pageSize?: number;
+}
+
+export class StocksRankingsApi {
+  private client: HttpClient;
+
+  constructor(client: HttpClient) {
+    this.client = client;
+  }
+
+
+/** Stocks rankings.list */
+  async list(params?: StocksRankingsListParams, requestOptions?: ApiRequestOptions): Promise<SdkWorkPageData> {
+    const query = buildQueryString([
+      { name: 'metric', value: params?.metric, style: 'form', explode: true, allowReserved: false },
+      { name: 'order', value: params?.order, style: 'form', explode: true, allowReserved: false },
+      { name: 'market_code', value: params?.marketCode, style: 'form', explode: true, allowReserved: false },
+      { name: 'page', value: params?.page, style: 'form', explode: true, allowReserved: false },
+      { name: 'page_size', value: params?.pageSize, style: 'form', explode: true, allowReserved: false },
+    ]);
+    return this.client.request<SdkWorkPageData>(appendQueryString(customApiPath(`/rankings`), query), { ...(requestOptions?.signal !== undefined ? { signal: requestOptions.signal } : {}), ...(requestOptions?.timeout !== undefined ? { timeout: requestOptions.timeout } : {}), method: 'GET' as any, skipAuth: true, sdkworkUnwrapKind: 'page' });
+  }
+}
+
 export interface StocksQuotesDailyListParams {
   from_?: string;
   to?: string;
@@ -96,10 +125,12 @@ export class StocksInstrumentsApi {
 export class StocksApi {
   public readonly instruments: StocksInstrumentsApi;
   public readonly quotes: StocksQuotesApi;
+  public readonly rankings: StocksRankingsApi;
 
   constructor(client: HttpClient) {
     this.instruments = new StocksInstrumentsApi(client);
     this.quotes = new StocksQuotesApi(client);
+    this.rankings = new StocksRankingsApi(client);
   }
 
 }

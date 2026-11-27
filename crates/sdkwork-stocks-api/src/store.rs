@@ -109,6 +109,92 @@ impl StocksStore {
         Ok((items, total))
     }
 
+    /// Cross-market leaderboard: the top movers, market caps or traded value
+    /// across every market at once.
+    ///
+    /// `order_expression` and `presence_expression` are chosen by the caller from
+    /// [`crate::ranking::RankingMetric`] — never from request text — so neither the
+    /// `ORDER BY` nor the null filter can be injected. The metric columns are
+    /// stored as decimal strings because money is exact minor units; ordering casts
+    /// them to `numeric`, which is exact where a float would round two different
+    /// market caps to the same key.
+    ///
+    /// An instrument without a quote snapshot, or without the ranked field, is
+    /// excluded rather than ranked at zero: a zero would claim the stock did not
+    /// move, which is not what "no data" means.
+    pub async fn list_rankings(
+        &self,
+        tenant_id: &str,
+        market_code: Option<&str>,
+        order_expression: &str,
+        presence_expression: &str,
+        page: i64,
+        page_size: i64,
+        locale: Option<&str>,
+    ) -> Result<(Vec<Value>, i64), sqlx::Error> {
+        let offset = (page.max(1) - 1) * page_size;
+        let requested_locale = locale.map(str::trim).filter(|v| !v.is_empty()).unwrap_or("");
+        let sql = format!(
+            r#"
+            SELECT jsonb_build_object(
+                'rank', row_number() OVER (ORDER BY {order_expression}),
+                'instrumentId', si.id,
+                'companyId', si.company_id,
+                'marketCode', si.market_code,
+                'exchangeCode', si.exchange_code,
+                'boardCode', si.board_code,
+                'ticker', si.ticker,
+                'name', COALESCE(
+                    (
+                        SELECT t.value FROM stock_instrument_translation t
+                        WHERE t.tenant_id = si.tenant_id
+                          AND t.instrument_id = si.id
+                          AND t.locale = NULLIF($5, '')
+                          AND t.field_name = 'name'
+                          AND t.status = 'active'
+                    ),
+                    si.company_name
+                ),
+                'currencyCode', si.currency_code,
+                'lastPriceMinor', s.last_price_minor,
+                'changeMinor', s.change_minor,
+                'changeBps', s.change_bps,
+                'totalMarketCapMinor', s.total_market_cap_minor,
+                'amountMinor', s.amount_minor,
+                'volume', s.volume,
+                'asOf', s.as_of
+            ) AS item,
+            count(*) OVER() AS total
+            FROM stock_quote_snapshot s
+            JOIN stock_instrument si
+              ON si.tenant_id = s.tenant_id AND si.id = s.instrument_id
+            WHERE s.tenant_id = $1
+              AND si.status = 'active'
+              AND si.is_tradable = TRUE
+              AND ($2::text IS NULL OR si.market_code = $2)
+              AND {presence_expression} IS NOT NULL
+            ORDER BY {order_expression}
+            LIMIT $3 OFFSET $4
+            "#,
+            order_expression = order_expression,
+            presence_expression = presence_expression
+        );
+        let rows = sqlx::query(sqlx::AssertSqlSafe(sql.as_str()))
+            .bind(tenant_id)
+            .bind(market_code)
+            .bind(page_size)
+            .bind(offset)
+            .bind(requested_locale)
+            .fetch_all(&self.pool)
+            .await?;
+        let total = rows
+            .first()
+            .map(|row| row.get::<i64, _>("total"))
+            .unwrap_or(0);
+        let items = rows.iter().map(|row| row.get::<Value, _>("item")).collect();
+        Ok((items, total))
+    }
+
     pub async fn retrieve_instrument(
         &self,
         tenant_id: &str,

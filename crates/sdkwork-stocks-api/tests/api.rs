@@ -76,11 +76,14 @@ async fn public_stocks_api_lists_instruments_and_quotes() {
              TRUE, 'active', 'test', '2026-01-01', '2026-01-01');
         INSERT INTO stock_quote_snapshot
             (id, tenant_id, instrument_id, last_price_minor, open_minor, high_minor, low_minor,
-             prev_close_minor, change_minor, change_bps, volume, amount_minor, as_of, source,
-             created_at, updated_at)
+             prev_close_minor, change_minor, change_bps, volume, amount_minor,
+             total_market_cap_minor, as_of, source, created_at, updated_at)
         VALUES
             ('snapshot-1', '100001', 'instrument-1', '1234', '1220', '1250', '1210', '1219',
-             '15', 123, '1000000', '123400000', '2026-11-25T03:00:00Z', 'test',
+             '15', 123, '1000000', '123400000', '900000000', '2026-11-25T03:00:00Z', 'test',
+             '2026-11-25T03:00:00Z', '2026-11-25T03:00:00Z'),
+            ('snapshot-2', '100001', 'instrument-2', '21000', '20800', '21100', '20700', '21500',
+             '-500', -233, '2000000', '42000000', '1500000000000', '2026-11-25T03:00:00Z', 'test',
              '2026-11-25T03:00:00Z', '2026-11-25T03:00:00Z');
         INSERT INTO stock_quote_daily
             (id, tenant_id, instrument_id, trade_date, open_minor, high_minor, low_minor,
@@ -169,6 +172,7 @@ async fn public_stocks_api_lists_instruments_and_quotes() {
     assert_eq!(alert_events_without_auth.status(), StatusCode::UNAUTHORIZED);
 
     let missing = app
+        .clone()
         .oneshot(
             Request::builder()
                 .uri("/open/v3/api/stocks/instruments/missing")
@@ -178,6 +182,65 @@ async fn public_stocks_api_lists_instruments_and_quotes() {
         .await
         .expect("missing response");
     assert_eq!(missing.status(), StatusCode::NOT_FOUND);
+
+    // Cross-market leaderboard: market cap descending puts the larger company
+    // first and stamps an explicit rank.
+    let caps = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .uri("/open/v3/api/stocks/rankings?metric=market_cap&order=desc")
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await
+        .expect("market cap ranking");
+    assert_eq!(caps.status(), StatusCode::OK);
+    let body = axum::body::to_bytes(caps.into_body(), usize::MAX)
+        .await
+        .expect("ranking body");
+    let payload: serde_json::Value = serde_json::from_slice(&body).expect("ranking json");
+    assert_eq!(payload["code"], 0);
+    let rows = payload["data"]["items"].as_array().expect("ranking items");
+    assert_eq!(rows.len(), 2);
+    assert_eq!(rows[0]["ticker"], "AAPL", "largest market cap ranks first");
+    assert_eq!(rows[0]["rank"], 1);
+    assert_eq!(rows[1]["ticker"], "600001");
+    assert_eq!(rows[1]["rank"], 2);
+    assert_eq!(payload["data"]["pageInfo"]["totalItems"], "2");
+
+    // Ascending change is the top-losers board, and the market filter narrows it.
+    let losers = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .uri("/open/v3/api/stocks/rankings?metric=change&order=asc&market_code=US")
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await
+        .expect("change ranking");
+    let body = axum::body::to_bytes(losers.into_body(), usize::MAX)
+        .await
+        .expect("change body");
+    let payload: serde_json::Value = serde_json::from_slice(&body).expect("change json");
+    let rows = payload["data"]["items"].as_array().expect("change items");
+    assert_eq!(rows.len(), 1);
+    assert_eq!(rows[0]["ticker"], "AAPL");
+    assert_eq!(rows[0]["changeBps"], -233);
+
+    // An unsupported metric is rejected before any SQL is built, rather than
+    // silently falling back to a default board.
+    let rejected = app
+        .oneshot(
+            Request::builder()
+                .uri("/open/v3/api/stocks/rankings?metric=drop_table")
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await
+        .expect("invalid metric response");
+    assert_eq!(rejected.status(), StatusCode::BAD_REQUEST);
 
     let count = sqlx::query("SELECT count(*) AS n FROM stock_instrument")
         .fetch_one(&pool)

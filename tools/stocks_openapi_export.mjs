@@ -215,6 +215,26 @@ const paths = {
       query("instrument_ids", { type: "string", description: "Comma-separated instrument ids, maximum 200." }),
     ]),
   },
+  "/open/v3/api/stocks/rankings": {
+    get: operation("rankings.list", "list", [
+      query("metric", {
+        type: "string",
+        enum: ["change", "market_cap", "amount"],
+        default: "change",
+        description:
+          "Ranked quantity: session change, total market cap, or traded value.",
+      }),
+      query("order", {
+        type: "string",
+        enum: ["asc", "desc"],
+        default: "desc",
+        description: "`asc` on `metric=change` is the top-losers board.",
+      }),
+      query("market_code", { type: "string", description: "Restrict the board to one market." }),
+      query("page", { type: "integer", minimum: 1, default: 1 }),
+      query("page_size", { type: "integer", minimum: 1, maximum: 200, default: 20 }),
+    ]),
+  },
   "/open/v3/api/stocks/instruments/{instrumentId}/quotes/daily": {
     get: operation("quotes.daily.list", "list", [
       pathParam("instrumentId"),
