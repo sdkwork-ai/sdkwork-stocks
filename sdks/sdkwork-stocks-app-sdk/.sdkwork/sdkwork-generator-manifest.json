@@ -12,7 +12,7 @@
   "generatedFiles": [
     {
       "path": "bin/publish-core.mjs",
-      "sha256": "a47e95119bf3eafcbcb2102f7024c147f967924e4e3f343d1a29effb4b6765df"
+      "sha256": "6c2553df857f332f1a19e552f24b3320632d898eea5bd7a75fa5dc13a84b141b"
     },
     {
       "path": "bin/publish.ps1",
@@ -152,7 +152,7 @@
     },
     {
       "path": "src/types/stock-watchlist-item.ts",
-      "sha256": "7a589622942c302d705a4ccb2d56f827280dcc4ec7c9a29566cc4893d781e0d7"
+      "sha256": "94b3a0afbdf26b7e621857f9a3155e50da2f7c27bd3b65ae01aebb15b085130a"
     },
     {
       "path": "src/types/stock-watchlist.ts",

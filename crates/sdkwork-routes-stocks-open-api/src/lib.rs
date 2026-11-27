@@ -1,4 +1,4 @@
-use axum::extract::{Path, Query, State};
+use axum::extract::{Extension, Path, Query, State};
 use axum::routing::get;
 use axum::{Json, Router};
 use serde::Deserialize;
@@ -7,12 +7,26 @@ use serde_json::Value;
 use sdkwork_stocks_api::api_response::{success_item, success_page};
 use sdkwork_stocks_api::error::StocksApiError;
 use sdkwork_stocks_api::store::StocksStore;
+use sdkwork_web_core::WebRequestContext;
 
 mod http_route_manifest;
 pub use http_route_manifest::gateway_route_manifest;
 
 const TENANT_ID: &str = "100001";
 const MAX_BATCH: usize = 200;
+
+/// Request locale for localized instrument names.
+///
+/// The web framework resolves the locale once per request from `Accept-Language`
+/// with JWT and tenant preferences taking precedence (`I18N_SPEC` section 4) and
+/// stores it on `WebRequestContext.locale`. `None` means "default locale", which
+/// makes the store fall back to the zh-CN projection.
+fn request_locale(context: Option<&Extension<WebRequestContext>>) -> Option<&str> {
+    context
+        .and_then(|Extension(ctx)| ctx.locale.as_deref())
+        .map(str::trim)
+        .filter(|value| !value.is_empty())
+}
 
 /// Route-inventory marker consumed by the API assembly materializer.
 pub const HTTP_ROUTES: &[(&str, &str)] = &[
@@ -75,6 +89,7 @@ pub fn gateway_mount(state: OpenApiState) -> Router {
 
 async fn list_instruments(
     State(state): State<OpenApiState>,
+    context: Option<Extension<WebRequestContext>>,
     Query(params): Query<InstrumentsQuery>,
 ) -> Result<Json<Value>, StocksApiError> {
     let page = params.page.unwrap_or(1).max(1);
@@ -87,6 +102,7 @@ async fn list_instruments(
             params.q.as_deref(),
             page,
             page_size,
+            request_locale(context.as_ref()),
         )
         .await?;
     Ok(success_page(items, page, page_size, total))
@@ -94,11 +110,12 @@ async fn list_instruments(
 
 async fn retrieve_instrument(
     State(state): State<OpenApiState>,
+    context: Option<Extension<WebRequestContext>>,
     Path(instrument_id): Path<String>,
 ) -> Result<Json<Value>, StocksApiError> {
     let item = state
         .store
-        .retrieve_instrument(TENANT_ID, &instrument_id)
+        .retrieve_instrument(TENANT_ID, &instrument_id, request_locale(context.as_ref()))
         .await?
         .ok_or_else(|| StocksApiError::NotFound(format!("instrument {instrument_id} not found")))?;
     Ok(success_item(item))

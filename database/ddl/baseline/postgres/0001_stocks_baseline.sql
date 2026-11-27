@@ -20,6 +20,9 @@ CREATE TABLE IF NOT EXISTS stock_instrument (
     board_code TEXT,
     ticker TEXT NOT NULL,
     isin TEXT,
+    -- Default-locale (zh-CN) projection of the company display name. Every other
+    -- locale lives in `stock_instrument_translation`; see the i18n note below.
+    company_name TEXT NOT NULL DEFAULT '',
     security_type TEXT NOT NULL DEFAULT 'common_stock',
     share_class TEXT NOT NULL DEFAULT 'ordinary',
     currency_code TEXT NOT NULL DEFAULT 'CNY',
@@ -283,6 +286,41 @@ CREATE TABLE IF NOT EXISTS stock_ingest_checkpoint (
     updated_at TEXT NOT NULL,
     UNIQUE (tenant_id, source_id, dataset)
 );
+
+-- ---------------------------------------------------------------------------
+-- Localized instrument display names
+--
+-- The stocks module owns market data only and never joins across module
+-- schemas, so it cannot read `company_profile` at query time. A quote list that
+-- shows a bare ticker is unusable, so the tradable instrument carries the
+-- company display name as a denormalized read model, projected from the company
+-- directory at seed time.
+--
+-- Localization follows the company domain standard
+-- (sdkwork-company docs/architecture/tech/TECH-company-database-i18n.md):
+-- `stock_instrument.company_name` is the default-locale (zh-CN) projection and
+-- `stock_instrument_translation` holds every other locale keyed by
+-- `(tenant, instrument, locale, field_name)`. Adding a language adds rows, not
+-- columns.
+-- ---------------------------------------------------------------------------
+
+CREATE TABLE IF NOT EXISTS stock_instrument_translation (
+    id TEXT PRIMARY KEY,
+    tenant_id TEXT NOT NULL,
+    instrument_id TEXT NOT NULL REFERENCES stock_instrument(id) ON DELETE CASCADE,
+    locale TEXT NOT NULL,
+    field_name TEXT NOT NULL,
+    value TEXT NOT NULL,
+    source TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'active',
+    version INTEGER NOT NULL DEFAULT 1,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    UNIQUE (tenant_id, instrument_id, locale, field_name)
+);
+
+CREATE INDEX IF NOT EXISTS idx_stock_instrument_translation_locale
+    ON stock_instrument_translation (tenant_id, locale, field_name);
 
 CREATE INDEX IF NOT EXISTS idx_stock_instrument_company
     ON stock_instrument (tenant_id, company_id);

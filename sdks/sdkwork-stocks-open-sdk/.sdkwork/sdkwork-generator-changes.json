@@ -9,12 +9,14 @@
     "protocol": "http",
     "packageName": "@sdkwork/stocks-open-sdk"
   },
-  "changeFingerprint": "38e928979bf5d13b67eb9710e6c00fa225e49a9be56eceaf16f2064bf48255e3",
+  "changeFingerprint": "0575b1ec7643009b8734f006f236c5ff5fa8951d9cea923bc61cdd0d7ef9ea2b",
   "changes": {
     "createdGeneratedFiles": [],
-    "updatedGeneratedFiles": [],
-    "unchangedGeneratedFiles": [
+    "updatedGeneratedFiles": [
       "bin/publish-core.mjs",
+      "src/types/stock-instrument.ts"
+    ],
+    "unchangedGeneratedFiles": [
       "bin/publish.ps1",
       "bin/publish.sh",
       "bin/sdk-gen.bat",
@@ -45,7 +47,6 @@
       "src/types/sdk-work-resource-data.ts",
       "src/types/sdk-work-resource-response.ts",
       "src/types/stock-daily-bar.ts",
-      "src/types/stock-instrument.ts",
       "src/types/stock-quote-snapshot.ts",
       "tsconfig.json"
     ],
@@ -59,26 +60,79 @@
   },
   "impact": {
     "schemaVersion": 1,
-    "areas": [],
-    "details": [],
-    "requiresVerification": false,
-    "summary": "No generated, scaffold, or backup changes detected. Verification can be skipped."
+    "areas": [
+      "models",
+      "publish-workflow"
+    ],
+    "details": [
+      {
+        "area": "models",
+        "paths": [
+          "src/types/stock-instrument.ts"
+        ]
+      },
+      {
+        "area": "publish-workflow",
+        "paths": [
+          "bin/publish-core.mjs"
+        ]
+      }
+    ],
+    "requiresVerification": true,
+    "summary": "Detected impact areas: models, publish-workflow. Verification is required."
   },
   "verificationPlan": {
-    "shouldRun": false,
-    "runPhase": "skip",
-    "summary": "No generated, scaffold, or backup changes detected. Verification can be skipped.",
-    "steps": []
+    "shouldRun": true,
+    "runPhase": "now",
+    "summary": "Detected impact areas: models, publish-workflow. Verification is required. Run the required verification commands now against the generated SDK output.",
+    "steps": [
+      {
+        "id": "check",
+        "title": "Unified package check",
+        "required": true,
+        "rationale": "Validate the generated package with the unified publish helper. Triggered by: models, publish-workflow.",
+        "workingDirectory": "D:\\sdkwork-space\\sdkwork-stocks\\sdks\\sdkwork-stocks-open-sdk",
+        "command": "node",
+        "args": [
+          "./bin/publish-core.mjs",
+          "--language",
+          "typescript",
+          "--project-dir",
+          ".",
+          "--action",
+          "check"
+        ],
+        "displayCommand": "node ./bin/publish-core.mjs --language typescript --project-dir . --action check"
+      },
+      {
+        "id": "build",
+        "title": "Unified package build",
+        "required": true,
+        "rationale": "Run the full package build because this language uses a lighter check path than the final build. Triggered by: models, publish-workflow.",
+        "workingDirectory": "D:\\sdkwork-space\\sdkwork-stocks\\sdks\\sdkwork-stocks-open-sdk",
+        "command": "node",
+        "args": [
+          "./bin/publish-core.mjs",
+          "--language",
+          "typescript",
+          "--project-dir",
+          ".",
+          "--action",
+          "build"
+        ],
+        "displayCommand": "node ./bin/publish-core.mjs --language typescript --project-dir . --action build"
+      }
+    ]
   },
   "executionDecision": {
     "schemaVersion": 1,
-    "riskLevel": "low",
-    "nextAction": "skip",
+    "riskLevel": "medium",
+    "nextAction": "verify",
     "requiresManualReview": false,
     "applyRequiresExpectedFingerprint": false,
-    "summary": "No actionable changes were detected. No apply or verification step is required.",
+    "summary": "Changes have been applied. Run the required verification plan now.",
     "reasons": [
-      "no-actionable-changes"
+      "verification-required"
     ]
   },
   "preservedLegacyFiles": false

@@ -156,7 +156,7 @@ async fn watchlists_are_owner_and_tenant_scoped() {
     );
     assert_eq!(
         store
-            .list_watchlist_items("100001", "user-a", "watchlist-a")
+            .list_watchlist_items("100001", "user-a", "watchlist-a", None)
             .await
             .expect("list items")
             .expect("owned")
@@ -164,7 +164,7 @@ async fn watchlists_are_owner_and_tenant_scoped() {
         1
     );
     assert!(store
-        .list_watchlist_items("100001", "user-b", "watchlist-a")
+        .list_watchlist_items("100001", "user-b", "watchlist-a", None)
         .await
         .expect("cross-user list")
         .is_none());

@@ -118,7 +118,7 @@ const schemas = {
   StockInstrument: {
     type: "object",
     additionalProperties: false,
-    required: ["id", "companyId", "listingId", "marketCode", "exchangeCode", "ticker", "securityType", "shareClass", "currencyCode", "lotSize", "isTradable", "status"],
+    required: ["id", "companyId", "listingId", "marketCode", "exchangeCode", "ticker", "name", "securityType", "shareClass", "currencyCode", "lotSize", "isTradable", "status"],
     properties: {
       id: { type: "string" },
       tenantId: { type: "string" },
@@ -128,6 +128,11 @@ const schemas = {
       exchangeCode: { type: "string" },
       boardCode: { type: ["string", "null"] },
       ticker: { type: "string" },
+      name: {
+        type: "string",
+        description:
+          "Company display name resolved in the request locale (Accept-Language), falling back to the zh-CN projection.",
+      },
       isin: { type: ["string", "null"] },
       securityType: { type: "string" },
       shareClass: { type: "string" },

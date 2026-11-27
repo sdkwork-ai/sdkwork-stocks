@@ -17,18 +17,28 @@ test('instrument seed matches the company listed directory snapshot', () => {
     [path.join(REPO_ROOT, 'tools/stock_instrument_seed_import.mjs'), '--check'],
     { encoding: 'utf8' },
   );
-  assert.match(output, /13989 instruments/u);
-  assert.match(output, /CN_A=5580/u);
-  assert.match(output, /HK=2780/u);
-  assert.match(output, /US=5629/u);
+  // The instrument count follows the company directory snapshot, so the contract
+  // is "the seed reproduces from the directory and every instrument is named",
+  // not a frozen total.
+  const match = output.match(
+    /(\d+) instruments \(CN_A=(\d+), HK=(\d+), US=(\d+)\), (\d+) with a company name/u,
+  );
+  assert.ok(match, `unexpected check output: ${output}`);
+  const [, total, cnA, hk, us, named] = match.map(Number);
+  assert.ok(total > 0, 'instrument seed must not be empty');
+  assert.equal(cnA + hk + us, total, 'market totals must add up to the instrument count');
+  assert.equal(named, total, 'every instrument must carry a company name');
 });
 
 test('instrument rows are unique and carry company identity', () => {
   const sql = read('database/seeds/common/003_stock_instruments.sql');
   const ids = new Set();
+  const marketTickers = new Set();
   let rows = 0;
   for (const line of sql.split(/\r?\n/u)) {
-    const match = line.match(/^\s*\('([^']+)', '([^']+)', '([^']+)', '([^']+)',/u);
+    const match = line.match(
+      /^\s*\('([^']+)', '([^']+)', '([^']+)', '([^']+)', '([^']+)', '[^']+', (?:NULL|'[^']*'), '([^']+)', (?:NULL|'[^']*'), '((?:[^']|'')*)',/u,
+    );
     if (!match) {
       continue;
     }
@@ -37,17 +47,43 @@ test('instrument rows are unique and carry company identity', () => {
     ids.add(match[1]);
     assert.ok(match[3].startsWith('company-listed-'), `missing company id for ${match[1]}`);
     assert.ok(match[4].startsWith('company-listing-'), `missing listing id for ${match[1]}`);
+    assert.ok(match[7].length > 0, `missing company name for ${match[1]}`);
+    const key = `${match[5]}|${match[6]}`;
+    assert.equal(marketTickers.has(key), false, `duplicate instrument key ${key}`);
+    marketTickers.add(key);
   }
-  assert.equal(rows, 13989);
+  assert.ok(rows > 0, 'instrument seed must not be empty');
 });
 
-test('seed manifest loads sources, indices and instruments in dependency order', () => {
+test('instrument translation seed covers every instrument in en-US', () => {
+  const instruments = read('database/seeds/common/003_stock_instruments.sql');
+  const translations = read('database/seeds/common/004_stock_instrument_translations.sql');
+  const instrumentIds = new Set();
+  for (const line of instruments.split(/\r?\n/u)) {
+    const match = line.match(/^\s*\('(stock-instrument-[^']+)',/u);
+    if (match) instrumentIds.add(match[1]);
+  }
+  const translated = new Set();
+  for (const line of translations.split(/\r?\n/u)) {
+    const match = line.match(/^\s*\('stock-instrument-translation-[^']+', '[^']+', '(stock-instrument-[^']+)', 'en-US', 'name',/u);
+    if (match) translated.add(match[1]);
+  }
+  assert.ok(instrumentIds.size > 0, 'instrument seed must not be empty');
+  assert.equal(
+    translated.size,
+    instrumentIds.size,
+    'every instrument needs an en-US display name',
+  );
+});
+
+test('seed manifest loads sources, indices, instruments and their names in dependency order', () => {
   const manifest = JSON.parse(read('database/seeds/seed.manifest.json'));
   for (const profile of ['minimal', 'standard']) {
     assert.deepEqual(manifest.profiles[profile].common, [
       'common/001_stock_quote_sources.sql',
       'common/002_stock_indices.sql',
       'common/003_stock_instruments.sql',
+      'common/004_stock_instrument_translations.sql',
     ]);
   }
 });

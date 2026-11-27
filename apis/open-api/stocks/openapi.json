@@ -575,6 +575,7 @@
           "marketCode",
           "exchangeCode",
           "ticker",
+          "name",
           "securityType",
           "shareClass",
           "currencyCode",
@@ -609,6 +610,10 @@
           },
           "ticker": {
             "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "description": "Company display name resolved in the request locale (Accept-Language), falling back to the zh-CN projection."
           },
           "isin": {
             "type": [

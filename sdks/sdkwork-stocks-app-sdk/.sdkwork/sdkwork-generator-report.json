@@ -12,22 +12,29 @@
   "mode": "apply",
   "hasChanges": true,
   "hasDestructiveChanges": false,
-  "changeFingerprint": "ac49970706eb7a249b4c516ec2b8749dde32ed77a2dc99bee76cf63fc94bbab3",
+  "changeFingerprint": "392f4374a3e4b88bd6b418f5dd821d79ef70dc83ad882f00ee700afff87f5287",
   "changeImpact": {
     "schemaVersion": 1,
     "areas": [
-      "models"
+      "models",
+      "publish-workflow"
     ],
     "details": [
       {
         "area": "models",
         "paths": [
-          "src/types/stock-alert-event.ts"
+          "src/types/stock-watchlist-item.ts"
+        ]
+      },
+      {
+        "area": "publish-workflow",
+        "paths": [
+          "bin/publish-core.mjs"
         ]
       }
     ],
     "requiresVerification": true,
-    "summary": "Detected impact areas: models. Verification is required."
+    "summary": "Detected impact areas: models, publish-workflow. Verification is required."
   },
   "executionDecision": {
     "schemaVersion": 1,
@@ -48,7 +55,7 @@
         "id": "verify-check",
         "title": "Unified package check",
         "required": true,
-        "rationale": "Validate the generated package with the unified publish helper. Triggered by: models.",
+        "rationale": "Validate the generated package with the unified publish helper. Triggered by: models, publish-workflow.",
         "workingDirectory": "D:\\sdkwork-space\\sdkwork-stocks\\sdks\\sdkwork-stocks-app-sdk",
         "command": "node",
         "args": [
@@ -66,7 +73,7 @@
         "id": "verify-build",
         "title": "Unified package build",
         "required": true,
-        "rationale": "Run the full package build because this language uses a lighter check path than the final build. Triggered by: models.",
+        "rationale": "Run the full package build because this language uses a lighter check path than the final build. Triggered by: models, publish-workflow.",
         "workingDirectory": "D:\\sdkwork-space\\sdkwork-stocks\\sdks\\sdkwork-stocks-app-sdk",
         "command": "node",
         "args": [
@@ -85,13 +92,13 @@
   "verificationPlan": {
     "shouldRun": true,
     "runPhase": "now",
-    "summary": "Detected impact areas: models. Verification is required. Run the required verification commands now against the generated SDK output.",
+    "summary": "Detected impact areas: models, publish-workflow. Verification is required. Run the required verification commands now against the generated SDK output.",
     "steps": [
       {
         "id": "check",
         "title": "Unified package check",
         "required": true,
-        "rationale": "Validate the generated package with the unified publish helper. Triggered by: models.",
+        "rationale": "Validate the generated package with the unified publish helper. Triggered by: models, publish-workflow.",
         "workingDirectory": "D:\\sdkwork-space\\sdkwork-stocks\\sdks\\sdkwork-stocks-app-sdk",
         "command": "node",
         "args": [
@@ -109,7 +116,7 @@
         "id": "build",
         "title": "Unified package build",
         "required": true,
-        "rationale": "Run the full package build because this language uses a lighter check path than the final build. Triggered by: models.",
+        "rationale": "Run the full package build because this language uses a lighter check path than the final build. Triggered by: models, publish-workflow.",
         "workingDirectory": "D:\\sdkwork-space\\sdkwork-stocks\\sdks\\sdkwork-stocks-app-sdk",
         "command": "node",
         "args": [
@@ -148,19 +155,19 @@
   "syncSummary": {
     "dryRun": false,
     "controlPlaneEnabled": true,
-    "writtenFiles": 1,
+    "writtenFiles": 2,
     "skippedScaffoldFiles": 2,
-    "skippedUnchangedGeneratedFiles": 37,
+    "skippedUnchangedGeneratedFiles": 36,
     "deletedGeneratedFiles": 0,
     "changeSummaryPath": ".sdkwork/sdkwork-generator-changes.json",
-    "changeFingerprint": "ac49970706eb7a249b4c516ec2b8749dde32ed77a2dc99bee76cf63fc94bbab3",
+    "changeFingerprint": "392f4374a3e4b88bd6b418f5dd821d79ef70dc83ad882f00ee700afff87f5287",
     "changes": {
       "createdGeneratedFiles": [],
       "updatedGeneratedFiles": [
-        "src/types/stock-alert-event.ts"
+        "bin/publish-core.mjs",
+        "src/types/stock-watchlist-item.ts"
       ],
       "unchangedGeneratedFiles": [
-        "bin/publish-core.mjs",
         "bin/publish.ps1",
         "bin/publish.sh",
         "bin/sdk-gen.bat",
@@ -189,12 +196,12 @@
         "src/types/sdk-work-platform-error-code.ts",
         "src/types/sdk-work-resource-data.ts",
         "src/types/sdk-work-resource-response.ts",
+        "src/types/stock-alert-event.ts",
         "src/types/stock-alert-rule-command.ts",
         "src/types/stock-alert-rule-patch-command.ts",
         "src/types/stock-alert-rule.ts",
         "src/types/stock-watchlist-command.ts",
         "src/types/stock-watchlist-item-command.ts",
-        "src/types/stock-watchlist-item.ts",
         "src/types/stock-watchlist.ts",
         "tsconfig.json"
       ],
@@ -209,29 +216,36 @@
     "impact": {
       "schemaVersion": 1,
       "areas": [
-        "models"
+        "models",
+        "publish-workflow"
       ],
       "details": [
         {
           "area": "models",
           "paths": [
-            "src/types/stock-alert-event.ts"
+            "src/types/stock-watchlist-item.ts"
+          ]
+        },
+        {
+          "area": "publish-workflow",
+          "paths": [
+            "bin/publish-core.mjs"
           ]
         }
       ],
       "requiresVerification": true,
-      "summary": "Detected impact areas: models. Verification is required."
+      "summary": "Detected impact areas: models, publish-workflow. Verification is required."
     },
     "verificationPlan": {
       "shouldRun": true,
       "runPhase": "now",
-      "summary": "Detected impact areas: models. Verification is required. Run the required verification commands now against the generated SDK output.",
+      "summary": "Detected impact areas: models, publish-workflow. Verification is required. Run the required verification commands now against the generated SDK output.",
       "steps": [
         {
           "id": "check",
           "title": "Unified package check",
           "required": true,
-          "rationale": "Validate the generated package with the unified publish helper. Triggered by: models.",
+          "rationale": "Validate the generated package with the unified publish helper. Triggered by: models, publish-workflow.",
           "workingDirectory": "D:\\sdkwork-space\\sdkwork-stocks\\sdks\\sdkwork-stocks-app-sdk",
           "command": "node",
           "args": [
@@ -249,7 +263,7 @@
           "id": "build",
           "title": "Unified package build",
           "required": true,
-          "rationale": "Run the full package build because this language uses a lighter check path than the final build. Triggered by: models.",
+          "rationale": "Run the full package build because this language uses a lighter check path than the final build. Triggered by: models, publish-workflow.",
           "workingDirectory": "D:\\sdkwork-space\\sdkwork-stocks\\sdks\\sdkwork-stocks-app-sdk",
           "command": "node",
           "args": [

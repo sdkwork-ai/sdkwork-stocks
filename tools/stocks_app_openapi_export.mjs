@@ -104,11 +104,16 @@ const schemas = {
   StockWatchlistItem: {
     type: "object",
     additionalProperties: false,
-    required: ["id", "instrumentId", "ticker", "marketCode", "alertEnabled", "sortOrder", "addedAt"],
+    required: ["id", "instrumentId", "ticker", "name", "marketCode", "alertEnabled", "sortOrder", "addedAt"],
     properties: {
       id: { type: "string" },
       instrumentId: { type: "string" },
       ticker: { type: "string" },
+      name: {
+        type: "string",
+        description:
+          "Company display name resolved in the request locale (Accept-Language), falling back to the zh-CN projection.",
+      },
       marketCode: { type: "string" },
       note: { type: ["string", "null"] },
       alertEnabled: { type: "boolean" },

@@ -19,7 +19,8 @@
       "common": [
         "common/001_stock_quote_sources.sql",
         "common/002_stock_indices.sql",
-        "common/003_stock_instruments.sql"
+        "common/003_stock_instruments.sql",
+        "common/004_stock_instrument_translations.sql"
       ],
       "locales": {
         "zh-CN": []
@@ -29,7 +30,8 @@
       "common": [
         "common/001_stock_quote_sources.sql",
         "common/002_stock_indices.sql",
-        "common/003_stock_instruments.sql"
+        "common/003_stock_instruments.sql",
+        "common/004_stock_instrument_translations.sql"
       ],
       "locales": {
         "zh-CN": []

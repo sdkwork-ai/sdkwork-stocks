@@ -15,6 +15,80 @@ use sdkwork_stocks_api::subject::{subject_from_headers, RuntimeSubject};
 mod http_route_manifest;
 pub use http_route_manifest::gateway_route_manifest;
 
+/// Locales this application declares, matching the company database i18n
+/// standard (default locale first).
+const SUPPORTED_LOCALES: &[&str] = &["zh-CN", "en-US", "ja-JP", "de-DE", "fr-FR", "ru-RU", "ko-KR"];
+const DEFAULT_LOCALE: &str = "zh-CN";
+
+/// Request locale for localized instrument names.
+///
+/// This router is mounted without the framework request-context middleware, so
+/// the locale is resolved here from the standard `Accept-Language` header
+/// (`I18N_SPEC` section 4). Only `Accept-Language` is consulted: no
+/// SDKWork-specific locale header is introduced, quality values are honoured,
+/// an exact tag wins over a language-prefix match, and an unsupported or absent
+/// header falls back to the default locale.
+fn request_locale_from_headers(headers: &HeaderMap) -> String {
+    let raw = headers
+        .get(axum::http::header::ACCEPT_LANGUAGE)
+        .and_then(|value| value.to_str().ok())
+        .unwrap_or("");
+
+    // `Accept-Language: en-US,en;q=0.9,zh-CN;q=0.8` -> ordered candidate tags.
+    let mut candidates: Vec<(String, f32)> = raw
+        .split(',')
+        .filter_map(|part| {
+            let mut pieces = part.split(';');
+            let tag = pieces.next()?.trim();
+            if tag.is_empty() || tag == "*" {
+                return None;
+            }
+            let quality = pieces
+                .find_map(|piece| piece.trim().strip_prefix("q="))
+                .and_then(|value| value.parse::<f32>().ok())
+                .unwrap_or(1.0);
+            if quality <= 0.0 {
+                return None;
+            }
+            Some((tag.to_owned(), quality))
+        })
+        .collect();
+    candidates.sort_by(|left, right| {
+        right
+            .1
+            .partial_cmp(&left.1)
+            .unwrap_or(std::cmp::Ordering::Equal)
+    });
+
+    for (tag, _) in candidates {
+        if let Some(supported) = match_supported_locale(&tag) {
+            return supported.to_owned();
+        }
+    }
+    DEFAULT_LOCALE.to_owned()
+}
+
+/// Match a request tag against the supported set: exact, then language prefix.
+fn match_supported_locale(tag: &str) -> Option<&'static str> {
+    let normalized = tag.replace('_', "-").to_ascii_lowercase();
+    if let Some(exact) = SUPPORTED_LOCALES
+        .iter()
+        .find(|candidate| candidate.to_ascii_lowercase() == normalized)
+    {
+        return Some(exact);
+    }
+    let language = normalized.split('-').next()?;
+    SUPPORTED_LOCALES
+        .iter()
+        .find(|candidate| {
+            candidate
+                .split('-')
+                .next()
+                .is_some_and(|value| value.eq_ignore_ascii_case(language))
+        })
+        .copied()
+}
+
 /// Route-inventory marker consumed by the API assembly materializer.
 pub const HTTP_ROUTES: &[(&str, &str)] = &[
     ("GET", "/app/v3/api/stocks/watchlists"),
@@ -179,9 +253,15 @@ async fn list_watchlist_items(
     Path(watchlist_id): Path<String>,
 ) -> Result<Json<Value>, StocksApiError> {
     let subject = current_subject(&state, &headers).await?;
+    let locale = request_locale_from_headers(&headers);
     let items = state
         .store
-        .list_watchlist_items(&subject.tenant_id, &subject.user_id, &watchlist_id)
+        .list_watchlist_items(
+            &subject.tenant_id,
+            &subject.user_id,
+            &watchlist_id,
+            Some(locale.as_str()),
+        )
         .await?
         .ok_or_else(|| StocksApiError::NotFound("watchlist not found".to_owned()))?;
     let total = items.len() as i64;

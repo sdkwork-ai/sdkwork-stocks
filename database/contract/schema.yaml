@@ -2,7 +2,7 @@ schema_version: 1
 kind: sdkwork.database.schema
 database_role: authoritative-server
 module_id: stocks
-contract_version: 0.3.0
+contract_version: 0.4.0
 owner_team: stocks-platform
 compliance_level: L2
 engines:
@@ -54,4 +54,6 @@ tables:
   - name: stock_alert_event
     lifecycle_status: active
     owner: stocks-platform
-
+  - name: stock_instrument_translation
+    lifecycle_status: active
+    owner: stocks-platform

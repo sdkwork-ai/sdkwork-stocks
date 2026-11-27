@@ -26,7 +26,8 @@ references and never joins across module schemas.
 
 | Table | Responsibility |
 | --- | --- |
-| `stock_instrument` | tradable security master (market, exchange, board, ticker, share class, lot size) |
+| `stock_instrument` | tradable security master (market, exchange, board, ticker, share class, lot size, company display name) |
+| `stock_instrument_translation` | localized instrument display names keyed by `(tenant, instrument, locale, field_name)` |
 | `stock_quote_daily` | daily OHLC, change, volume, amount |
 | `stock_quote_snapshot` | latest quote and valuation snapshot used by lists and watchlists |
 | `stock_market_cap_daily` | share counts and daily total/float market cap |
@@ -39,6 +40,27 @@ references and never joins across module schemas.
 | `stock_quote_source` | provider, delay, entitlement tier, license scope |
 | `stock_fx_rate` | FX rates used to normalize cross-market market caps |
 | `stock_ingest_checkpoint` | per-source ingestion cursor and health |
+
+## Localized instrument names
+
+This module has no cross-schema join, so a quote list cannot read `company_profile` at query
+time. The tradable instrument therefore carries the company display name as a denormalized read
+model, projected from the company directory at seed time.
+
+Localization follows the company domain standard
+(`sdkwork-company` `docs/architecture/tech/TECH-company-database-i18n.md`):
+
+- `stock_instrument.company_name` is the default-locale (`zh-CN`) projection.
+- `stock_instrument_translation` holds every other locale keyed by
+  `(tenant, instrument, locale, field_name)`. Adding a language adds rows, not columns.
+- The read path resolves the request locale with the `zh-CN` projection as fallback, so a
+  missing translation never renders an empty name.
+- Name search matches both the projection and any active translation, because searching by
+  company name is how a user actually finds a stock.
+- `tools/stock_instrument_seed_import.mjs` regenerates both seeds from
+  `sdkwork-company/database/seeds/common/009_listed_company_listings.sql` (membership) and
+  `033_company_profile_translations.sql` (names), so a company rename updates one file.
+
 
 ## Conventions
 

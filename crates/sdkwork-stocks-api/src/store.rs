@@ -28,8 +28,14 @@ impl StocksStore {
         q: Option<&str>,
         page: i64,
         page_size: i64,
+        locale: Option<&str>,
     ) -> Result<(Vec<Value>, i64), sqlx::Error> {
         let offset = (page.max(1) - 1) * page_size;
+        // `locale` is the framework-resolved request locale (I18N_SPEC section 4).
+        // A quote list showing only a ticker is unusable, so every instrument
+        // carries the company display name; the name resolves from
+        // `stock_instrument_translation` with the zh-CN projection as fallback.
+        let requested_locale = locale.map(str::trim).filter(|v| !v.is_empty()).unwrap_or("");
         let rows = sqlx::query(
             r#"
             SELECT jsonb_build_object(
@@ -41,6 +47,17 @@ impl StocksStore {
                 'exchangeCode', exchange_code,
                 'boardCode', board_code,
                 'ticker', ticker,
+                'name', COALESCE(
+                    (
+                        SELECT t.value FROM stock_instrument_translation t
+                        WHERE t.tenant_id = stock_instrument.tenant_id
+                          AND t.instrument_id = stock_instrument.id
+                          AND t.locale = NULLIF($6, '')
+                          AND t.field_name = 'name'
+                          AND t.status = 'active'
+                    ),
+                    company_name
+                ),
                 'isin', isin,
                 'securityType', security_type,
                 'shareClass', share_class,
@@ -55,7 +72,23 @@ impl StocksStore {
             FROM stock_instrument
             WHERE tenant_id = $1
               AND ($2::text IS NULL OR market_code = $2)
-              AND ($3::text IS NULL OR ticker ILIKE '%' || $3 || '%' OR isin ILIKE '%' || $3 || '%')
+              AND (
+                    $3::text IS NULL
+                    OR ticker ILIKE '%' || $3 || '%'
+                    OR isin ILIKE '%' || $3 || '%'
+                    -- Searching by company name is the primary way a user finds
+                    -- a stock, so the query matches both the projection and the
+                    -- requested-locale translation.
+                    OR company_name ILIKE '%' || $3 || '%'
+                    OR EXISTS (
+                        SELECT 1 FROM stock_instrument_translation t
+                        WHERE t.tenant_id = stock_instrument.tenant_id
+                          AND t.instrument_id = stock_instrument.id
+                          AND t.field_name = 'name'
+                          AND t.status = 'active'
+                          AND t.value ILIKE '%' || $3 || '%'
+                    )
+                  )
             ORDER BY market_code, ticker
             LIMIT $4 OFFSET $5
             "#,
@@ -65,6 +98,7 @@ impl StocksStore {
         .bind(q)
         .bind(page_size)
         .bind(offset)
+        .bind(requested_locale)
         .fetch_all(&self.pool)
         .await?;
         let total = rows
@@ -79,7 +113,9 @@ impl StocksStore {
         &self,
         tenant_id: &str,
         instrument_id: &str,
+        locale: Option<&str>,
     ) -> Result<Option<Value>, sqlx::Error> {
+        let requested_locale = locale.map(str::trim).filter(|v| !v.is_empty()).unwrap_or("");
         sqlx::query_scalar::<_, Value>(
             r#"
             SELECT jsonb_build_object(
@@ -91,6 +127,17 @@ impl StocksStore {
                 'exchangeCode', exchange_code,
                 'boardCode', board_code,
                 'ticker', ticker,
+                'name', COALESCE(
+                    (
+                        SELECT t.value FROM stock_instrument_translation t
+                        WHERE t.tenant_id = stock_instrument.tenant_id
+                          AND t.instrument_id = stock_instrument.id
+                          AND t.locale = NULLIF($3, '')
+                          AND t.field_name = 'name'
+                          AND t.status = 'active'
+                    ),
+                    company_name
+                ),
                 'isin', isin,
                 'securityType', security_type,
                 'shareClass', share_class,
@@ -109,6 +156,7 @@ impl StocksStore {
         )
         .bind(tenant_id)
         .bind(instrument_id)
+        .bind(requested_locale)
         .fetch_optional(&self.pool)
         .await
     }
@@ -232,13 +280,26 @@ impl StocksStore {
         tenant_id: &str,
         owner_user_id: &str,
         watchlist_id: &str,
+        locale: Option<&str>,
     ) -> Result<Option<Vec<Value>>, sqlx::Error> {
+        let requested_locale = locale.map(str::trim).filter(|v| !v.is_empty()).unwrap_or("");
         let items = sqlx::query_scalar::<_, Value>(
             r#"
             SELECT jsonb_build_object(
                 'id', wi.id,
                 'instrumentId', wi.instrument_id,
                 'ticker', si.ticker,
+                'name', COALESCE(
+                    (
+                        SELECT t.value FROM stock_instrument_translation t
+                        WHERE t.tenant_id = si.tenant_id
+                          AND t.instrument_id = si.id
+                          AND t.locale = NULLIF($4, '')
+                          AND t.field_name = 'name'
+                          AND t.status = 'active'
+                    ),
+                    si.company_name
+                ),
                 'marketCode', si.market_code,
                 'securityType', si.security_type,
                 'note', wi.note,
@@ -258,6 +319,7 @@ impl StocksStore {
         .bind(tenant_id)
         .bind(owner_user_id)
         .bind(watchlist_id)
+        .bind(requested_locale)
         .fetch_all(&self.pool)
         .await?;
         let owned = sqlx::query_scalar::<_, bool>(

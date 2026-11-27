@@ -55,6 +55,13 @@ const MARKET_TIMEZONE = {
   US: "America/New_York",
 };
 
+/**
+ * Bars dropped because the source published an inconsistent intraday range.
+ * Reported so an upstream data-quality regression is visible instead of silent.
+ * @type {string[]}
+ */
+const inconsistentBars = [];
+
 /** @typedef {{ id: string, tenantId: string, marketCode: string, exchangeCode: string, ticker: string, currencyCode: string }} Instrument */
 
 function parseArgs(argv) {
@@ -209,6 +216,29 @@ export function toIntegerString(value) {
 }
 
 /**
+ * Largest value the `*_bps INTEGER` columns can hold.
+ *
+ * `change_bps`, `amplitude_bps`, `turnover_bps`, `pe_ttm_bps`, `pb_bps` and
+ * `dividend_yield_bps` are 32-bit integers, so a ratio above ~214,748 cannot be
+ * represented. A PE that high is not a real valuation (it comes from a
+ * near-zero EPS on a penny stock), and writing a clamped number would claim a
+ * value the source never published. Such a reading is recorded as `NULL`
+ * ("not meaningful") instead, which is what a market terminal shows too.
+ */
+const BPS_MAX = 2_147_483_647;
+
+/**
+ * @param {number | null} value
+ * @returns {number | null}
+ */
+function boundedBps(value) {
+  if (value === null) return null;
+  if (!Number.isFinite(value)) return null;
+  if (Math.abs(value) > BPS_MAX) return null;
+  return value;
+}
+
+/**
  * Percent -> basis points.
  * @param {unknown} value
  * @returns {number | null}
@@ -217,7 +247,7 @@ export function percentToBps(value) {
   if (value === null || value === undefined || value === "" || value === "-") return null;
   const number = Number(value);
   if (!Number.isFinite(number)) return null;
-  return Math.round(number * 100);
+  return boundedBps(Math.round(number * 100));
 }
 
 /**
@@ -229,7 +259,7 @@ export function ratioToBps(value) {
   if (value === null || value === undefined || value === "" || value === "-") return null;
   const number = Number(value);
   if (!Number.isFinite(number)) return null;
-  return Math.round(number * 10000);
+  return boundedBps(Math.round(number * 10000));
 }
 
 /**
@@ -278,8 +308,10 @@ export function mapQuote(instrument, quote, fallbackTradeDate) {
   const changeBps = percentToBps(quote.f3);
   const amplitudeBps =
     highMinor !== null && lowMinor !== null && prevCloseMinor !== null && Number(prevCloseMinor) !== 0
-      ? Math.round(
-          ((Number(highMinor) - Number(lowMinor)) / Number(prevCloseMinor)) * 10000,
+      ? boundedBps(
+          Math.round(
+            ((Number(highMinor) - Number(lowMinor)) / Number(prevCloseMinor)) * 10000,
+          ),
         )
       : null;
   const totalMarketCapMinor = toMinor(quote.f20);
@@ -294,8 +326,11 @@ export function mapQuote(instrument, quote, fallbackTradeDate) {
     changeMinor,
     changeBps,
     amplitudeBps,
-    volume: toIntegerString(quote.f5),
-    amountMinor: toMinor(quote.f6),
+    // `stock_quote_snapshot.volume` / `amount_minor` are NOT NULL: the feed
+    // reports `-` for a counter that has not traded today, which means zero
+    // traded value, not unknown.
+    volume: toIntegerString(quote.f5) ?? "0",
+    amountMinor: toMinor(quote.f6) ?? "0",
     turnoverBps: percentToBps(quote.f8),
     totalMarketCapMinor,
     floatMarketCapMinor,
@@ -303,23 +338,52 @@ export function mapQuote(instrument, quote, fallbackTradeDate) {
     pbBps: ratioToBps(quote.f23),
     asOf: clock.asOf,
   };
-  const daily =
-    openMinor !== null && highMinor !== null && lowMinor !== null
-      ? {
-          instrumentId: instrument.id,
-          tradeDate: clock.tradeDate ?? fallbackTradeDate,
-          openMinor,
-          highMinor,
-          lowMinor,
-          closeMinor: lastPriceMinor,
-          prevCloseMinor,
-          changeMinor,
-          changeBps,
-          volume: toIntegerString(quote.f5) ?? "0",
-          amountMinor: toMinor(quote.f6) ?? "0",
-          turnoverBps: percentToBps(quote.f8),
-        }
-      : null;
+  // A daily bar must satisfy `high >= max(open, close)` and
+  // `low <= min(open, close)`. The feed occasionally publishes an inconsistent
+  // intraday range (for example an open above the day's high when the open is
+  // stale). Which field is wrong is unknowable, so the bar is dropped rather than
+  // persisted with an invented value: G12 requires every stored OHLC bar to be
+  // internally consistent, and a missing bar is honest where a patched one is not.
+  const ohlcConsistent =
+    openMinor !== null &&
+    highMinor !== null &&
+    lowMinor !== null &&
+    Number(highMinor) >= Number(openMinor) &&
+    Number(highMinor) >= Number(lastPriceMinor ?? openMinor) &&
+    Number(lowMinor) <= Number(openMinor) &&
+    Number(lowMinor) <= Number(lastPriceMinor ?? openMinor);
+  if (
+    openMinor !== null &&
+    highMinor !== null &&
+    lowMinor !== null &&
+    !ohlcConsistent
+  ) {
+    inconsistentBars.push(
+      `${instrument.marketCode}:${instrument.ticker} open=${openMinor} high=${highMinor} low=${lowMinor} close=${lastPriceMinor}`,
+    );
+  }
+  const daily = ohlcConsistent
+    ? {
+        instrumentId: instrument.id,
+        tradeDate: clock.tradeDate ?? fallbackTradeDate,
+        openMinor,
+        highMinor,
+        lowMinor,
+        closeMinor: lastPriceMinor,
+        prevCloseMinor,
+        changeMinor,
+        changeBps,
+        volume: toIntegerString(quote.f5) ?? "0",
+        amountMinor: toMinor(quote.f6) ?? "0",
+        turnoverBps: percentToBps(quote.f8),
+      }
+    : null;
+  const rejectedBar = daily
+    ? null
+    : {
+        instrumentId: instrument.id,
+        tradeDate: clock.tradeDate ?? fallbackTradeDate,
+      };
   let marketCap = null;
   if (totalMarketCapMinor !== null && Number(lastPriceMinor) > 0) {
     const sharesTotal = Math.round(Number(totalMarketCapMinor) / Number(lastPriceMinor));
@@ -336,7 +400,7 @@ export function mapQuote(instrument, quote, fallbackTradeDate) {
       floatMarketCapMinor: floatMarketCapMinor ?? totalMarketCapMinor,
     };
   }
-  return { snapshot, daily, marketCap, skipped: null };
+  return { snapshot, daily, marketCap, rejectedBar, skipped: null };
 }
 
 async function fetchQuotes(secids, attempt = 0) {
@@ -418,6 +482,8 @@ function buildSql(instruments, quotes, tradeDate) {
   const dailies = [];
   const marketCaps = [];
   const skipped = [];
+  /** Bars dropped by `mapQuote` because the source OHLC range was inconsistent. */
+  const inconsistentBarKeys = [];
   for (const instrument of instruments) {
     const key = `${eastmoneyMarketPrefix(instrument.marketCode, instrument.exchangeCode)}.${instrument.ticker}`;
     const quote = quotes.get(key);
@@ -427,7 +493,13 @@ function buildSql(instruments, quotes, tradeDate) {
       continue;
     }
     snapshots.push(mapped.snapshot);
-    if (mapped.daily) dailies.push(mapped.daily);
+    if (mapped.daily) {
+      dailies.push(mapped.daily);
+    } else if (mapped.rejectedBar) {
+      // The instrument produced a quote but its OHLC range was inconsistent, so
+      // no bar is written and any previously stored bar for that day is removed.
+      inconsistentBarKeys.push(mapped.rejectedBar);
+    }
     if (mapped.marketCap) marketCaps.push(mapped.marketCap);
   }
   const lines = [
@@ -527,6 +599,28 @@ function buildSql(instruments, quotes, tradeDate) {
       "    float_market_cap_minor = EXCLUDED.float_market_cap_minor,",
       "    source = EXCLUDED.source,",
       "    updated_at = EXCLUDED.updated_at;",
+      "",
+    );
+  }
+  // A bar this run rejects must not survive from an earlier run. The daily table
+  // is keyed (tenant, instrument, trade_date), so the rejected rows are deleted
+  // explicitly; otherwise a stale inconsistent bar would sit next to a correct
+  // snapshot and break the G12 OHLC invariant indefinitely.
+  if (inconsistentBarKeys.length > 0) {
+    const values = inconsistentBarKeys
+      .map(
+        (row) =>
+          `    (${sqlText(TENANT_ID)}, ${sqlText(row.instrumentId)}, ${sqlText(row.tradeDate)})`,
+      )
+      .join(",\n");
+    lines.push(
+      "DELETE FROM stock_quote_daily d",
+      "USING (VALUES",
+      values,
+      ") AS v(tenant_id, instrument_id, trade_date)",
+      "WHERE d.tenant_id = v.tenant_id",
+      "  AND d.instrument_id = v.instrument_id",
+      "  AND d.trade_date = v.trade_date;",
       "",
     );
   }
@@ -641,6 +735,13 @@ async function main() {
   process.stdout.write(
     `[stock_quote_import] instruments=${instruments.length} snapshots=${snapshots.length} daily=${dailies.length} market_caps=${marketCaps.length} skipped=${skipped.length}\n`,
   );
+  if (inconsistentBars.length > 0) {
+    process.stderr.write(
+      `[stock_quote_import] WARNING: dropped ${inconsistentBars.length} inconsistent OHLC bar(s); ` +
+        `the source published high < open/close or low > open/close: ` +
+        `${inconsistentBars.slice(0, 5).join("; ")}${inconsistentBars.length > 5 ? "; …" : ""}\n`,
+    );
+  }
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
