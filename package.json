@@ -53,6 +53,8 @@
     "db:quotes:worker": "node tools/stock_quote_refresh_worker.mjs",
     "db:quotes:worker:once": "node tools/stock_quote_refresh_worker.mjs --once",
     "topology:validate": "node ../sdkwork-specs/tools/check-topology-deployment-profiles.mjs --root .",
-    "topology:materialize": "node ../sdkwork-specs/tools/materialize-topology-env.mjs --root ."
+    "topology:materialize": "node ../sdkwork-specs/tools/materialize-topology-env.mjs --root .",
+    "db:index-members:import": "node tools/stock_index_member_import.mjs",
+    "db:index-members:check": "node tools/stock_index_member_import.mjs --check"
   }
 }

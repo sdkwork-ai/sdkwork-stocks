@@ -84,8 +84,45 @@ test('seed manifest loads sources, indices, instruments and their names in depen
       'common/002_stock_indices.sql',
       'common/003_stock_instruments.sql',
       'common/004_stock_instrument_translations.sql',
+      'common/005_stock_index_members.sql',
     ]);
   }
+});
+
+test('index members resolve to instruments and cover the published indices', () => {
+  const instruments = read('database/seeds/common/003_stock_instruments.sql');
+  const indices = read('database/seeds/common/002_stock_indices.sql');
+  const members = read('database/seeds/common/005_stock_index_members.sql');
+
+  const instrumentIds = new Set();
+  for (const line of instruments.split(/\r?\n/u)) {
+    const match = line.match(/^\s*\('(stock-instrument-[^']+)',/u);
+    if (match) instrumentIds.add(match[1]);
+  }
+  const indexIds = new Set();
+  for (const line of indices.split(/\r?\n/u)) {
+    const match = line.match(/^\s*\('(stock-index-[^']+)',/u);
+    if (match) indexIds.add(match[1]);
+  }
+
+  const seen = new Set();
+  const memberIndexes = new Set();
+  let rows = 0;
+  for (const line of members.split(/\r?\n/u)) {
+    const match = line.match(
+      /^\s*\('(stock-index-member-[0-9a-f]{16})', '[^']+', '(stock-index-[^']+)', '(stock-instrument-[^']+)',/u,
+    );
+    if (!match) continue;
+    rows += 1;
+    assert.equal(seen.has(match[1]), false, `duplicate index member id ${match[1]}`);
+    seen.add(match[1]);
+    assert.ok(indexIds.has(match[2]), `member references unknown index ${match[2]}`);
+    assert.ok(instrumentIds.has(match[3]), `member references unknown instrument ${match[3]}`);
+    memberIndexes.add(match[2]);
+  }
+  assert.ok(rows > 0, 'index member seed must not be empty');
+  // The A-share benchmark family is published by the source and must be covered.
+  assert.ok(memberIndexes.size >= 6, `expected at least 6 covered indices, got ${memberIndexes.size}`);
 });
 
 test('database contract exposes the market-data tables', () => {
