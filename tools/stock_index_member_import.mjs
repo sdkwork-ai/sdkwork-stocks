@@ -45,6 +45,8 @@ const TENANT = "100001";
 const SNAPSHOT = "2026-11-27T00:00:00Z";
 const SOURCE = "eastmoney:index-component";
 const WIKI_SOURCE = "wikipedia:index-constituents";
+/** Membership derived from the instrument master rather than a constituent feed. */
+const DERIVED_SOURCE = "derived:exchange-listing";
 const ENDPOINT = "https://datacenter-web.eastmoney.com/api/data/v1/get";
 const HEADERS = {
   "User-Agent": "Mozilla/5.0 (compatible; SDKWorkCompanyDirectory/1.0)",
@@ -141,6 +143,26 @@ function readIndices() {
     });
   }
   return indices;
+}
+
+/**
+ * US instruments listed on Nasdaq.
+ *
+ * The Nasdaq Composite is defined as every common stock listed on Nasdaq, so its
+ * membership follows from the exchange code in the instrument master. This is a
+ * derivation, not a vendor constituent feed, and the seed records that in its header.
+ */
+function readNasdaqInstruments() {
+  const text = readFileSync(INSTRUMENT_SEED, "utf8");
+  const rows = [];
+  const pattern =
+    /\(\s*'(?<id>stock-instrument-[^']+)',\s*'[^']*',\s*'[^']*',\s*'[^']*',\s*'(?<market>CN_A|HK|US)',\s*'(?<exchange>[^']*)',\s*(?:NULL|'[^']*'),\s*'(?<ticker>[^']+)'/gu;
+  for (const match of text.matchAll(pattern)) {
+    if (match.groups.market !== "US") continue;
+    if (match.groups.exchange !== "NASDAQ") continue;
+    rows.push({ SECURITY_CODE: match.groups.ticker, id: match.groups.id });
+  }
+  return rows;
 }
 
 /** market + ticker -> instrument id, from the instrument master. */
@@ -354,6 +376,29 @@ async function main() {
   for (const index of indices) {
     // The A-share endpoint publishes the domestic index family; the Hang Seng and
     // US families come from their maintained constituent tables instead.
+    // IXIC has no constituent feed to fetch: the Composite *is* the Nasdaq listing, so
+    // its members are derived from the instrument master's exchange code.
+    if (index.code === "IXIC") {
+      const rows = readNasdaqInstruments();
+      let derivedMembers = 0;
+      for (const row of rows) {
+        const instrumentId = instrumentIndex.get(`${index.market}|${row.SECURITY_CODE}`);
+        if (!instrumentId) {
+          unresolved += 1;
+          continue;
+        }
+        indexMembers.push({
+          id: `stock-index-member-${hash(`${index.id}|${instrumentId}|${SNAPSHOT}`)}`,
+          indexId: index.id,
+          instrumentId,
+          weightBps: null,
+          source: DERIVED_SOURCE,
+        });
+        derivedMembers += 1;
+      }
+      coverage.covered.push({ code: index.code, members: derivedMembers, derived: true });
+      continue;
+    }
     const wikiSpec = WIKI_INDICES.find((spec) => spec.indexCode === index.code);
     const { rows, published } = wikiSpec
       ? await fetchWikiMembers(wikiSpec, options)

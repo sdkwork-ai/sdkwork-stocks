@@ -40,6 +40,11 @@
       "members": 50
     },
     {
+      "code": "IXIC",
+      "members": 3397,
+      "derived": true
+    },
+    {
       "code": "SPX",
       "members": 503
     },
@@ -50,11 +55,10 @@
   ],
   "uncovered": [
     "HSTECH",
-    "IXIC",
     "RUT"
   ],
   "unresolvedMembers": 41,
-  "members": 4310,
+  "members": 7707,
   "seedFile": "database/seeds/common/005_stock_index_members.sql",
-  "seedChecksum": "sha256:5ded0ce12e0080cebec903268c6b529a33763e7cf6a37c31e478321c72168459"
+  "seedChecksum": "sha256:08f77a23c5359733513c5e7e3f72ce37250a6dedad81e897f8e428d4cbb9d35b"
 }
