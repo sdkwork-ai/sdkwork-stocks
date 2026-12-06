@@ -70,3 +70,10 @@ Thumbs.db
 # Local quote/verification cache (never committed)
 .cache/
 
+# ---- auto-audited: local artifacts that must never be committed ----
+tmp/
+temp/
+*.tmp
+*.temp
+.turbo/
+.next/
