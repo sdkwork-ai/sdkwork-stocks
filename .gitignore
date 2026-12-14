@@ -77,3 +77,4 @@ temp/
 *.temp
 .turbo/
 .next/
+**/public/runtime-env.json
