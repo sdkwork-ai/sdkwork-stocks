@@ -6,13 +6,16 @@
   "deploymentConfig": "sdkwork.deployment.config.json",
   "sourceIdentity": {
     "deploymentProfileKeys": [
-      "SDKWORK_DEPLOYMENT_PROFILE"
+      "SDKWORK_DEPLOYMENT_PROFILE",
+      "SDKWORK_STOCKS_DEPLOYMENT_PROFILE"
     ],
     "environmentKeys": [
-      "SDKWORK_ENVIRONMENT"
+      "SDKWORK_ENVIRONMENT",
+      "SDKWORK_STOCKS_ENVIRONMENT"
     ],
     "profileIdKeys": [
-      "SDKWORK_PROFILE_ID"
+      "SDKWORK_PROFILE_ID",
+      "SDKWORK_STOCKS_PROFILE_ID"
     ]
   },
   "profiles": [
