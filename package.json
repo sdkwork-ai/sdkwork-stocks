@@ -59,5 +59,11 @@
   },
   "devDependencies": {
     "@sdkwork/sdk-common": "workspace:*"
+  },
+  "pnpm": {
+    "overrides": {
+      "react": "19.3.1",
+      "react-dom": "19.3.1"
+    }
   }
 }
