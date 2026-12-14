@@ -56,5 +56,8 @@
     "topology:materialize": "node ../sdkwork-specs/tools/materialize-topology-env.mjs --root .",
     "db:index-members:import": "node tools/stock_index_member_import.mjs",
     "db:index-members:check": "node tools/stock_index_member_import.mjs --check"
+  },
+  "devDependencies": {
+    "@sdkwork/sdk-common": "workspace:*"
   }
 }
