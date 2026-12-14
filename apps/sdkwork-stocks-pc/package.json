@@ -16,8 +16,8 @@
     "build:sdk": "pnpm --dir ../../sdks/sdkwork-stocks-open-sdk build"
   },
   "dependencies": {
-    "react": "^19.2.0",
-    "react-dom": "^19.2.0",
+    "react": "catalog:",
+    "react-dom": "catalog:",
     "sdkwork-stocks-open-sdk-generated-typescript": "workspace:*",
     "@sdkwork/sdk-common": "workspace:*"
   },
