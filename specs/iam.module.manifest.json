@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "kind": "sdkwork.iam.module",
   "moduleId": "stocks",
-  "domain": "market",
+  "domain": "stocks",
   "owner": "sdkwork-stocks",
   "displayName": "SDKWork Stocks Module",
   "catalogVersion": "1.0.0",
@@ -16,7 +16,7 @@
         "status": "active",
         "since": "1.0.0",
         "replacementCode": null,
-        "group": "market.stocks_watchlists"
+        "group": "stocks.stocks_watchlists"
       },
       {
         "code": "stocks.watchlists.write",
@@ -26,7 +26,7 @@
         "status": "active",
         "since": "1.0.0",
         "replacementCode": null,
-        "group": "market.stocks_watchlists"
+        "group": "stocks.stocks_watchlists"
       },
       {
         "code": "stocks.alerts.read",
@@ -36,7 +36,7 @@
         "status": "active",
         "since": "1.0.0",
         "replacementCode": null,
-        "group": "market.stocks_alerts"
+        "group": "stocks.stocks_alerts"
       },
       {
         "code": "stocks.alerts.write",
@@ -46,7 +46,7 @@
         "status": "active",
         "since": "1.0.0",
         "replacementCode": null,
-        "group": "market.stocks_alerts"
+        "group": "stocks.stocks_alerts"
       }
     ],
     "openapiAuthorities": [
@@ -55,7 +55,7 @@
     ],
     "groups": [
       {
-        "code": "market.stocks_alerts",
+        "code": "stocks.stocks_alerts",
         "name": "Alerts",
         "description": "Permission bundle owned by stocks for alerts",
         "kind": "feature",
@@ -64,7 +64,7 @@
         "replacementGroup": null
       },
       {
-        "code": "market.stocks_watchlists",
+        "code": "stocks.stocks_watchlists",
         "name": "Watchlists",
         "description": "Permission bundle owned by stocks for watchlists",
         "kind": "feature",
