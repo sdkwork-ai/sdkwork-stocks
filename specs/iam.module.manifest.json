@@ -15,7 +15,8 @@
         "action": "read",
         "status": "active",
         "since": "1.0.0",
-        "replacementCode": null
+        "replacementCode": null,
+        "group": "market.stocks_watchlists"
       },
       {
         "code": "stocks.watchlists.write",
@@ -24,7 +25,8 @@
         "action": "write",
         "status": "active",
         "since": "1.0.0",
-        "replacementCode": null
+        "replacementCode": null,
+        "group": "market.stocks_watchlists"
       },
       {
         "code": "stocks.alerts.read",
@@ -33,7 +35,8 @@
         "action": "read",
         "status": "active",
         "since": "1.0.0",
-        "replacementCode": null
+        "replacementCode": null,
+        "group": "market.stocks_alerts"
       },
       {
         "code": "stocks.alerts.write",
@@ -42,12 +45,33 @@
         "action": "write",
         "status": "active",
         "since": "1.0.0",
-        "replacementCode": null
+        "replacementCode": null,
+        "group": "market.stocks_alerts"
       }
     ],
     "openapiAuthorities": [
       "sdkwork-stocks-open-api",
       "sdkwork-stocks-app-api"
+    ],
+    "groups": [
+      {
+        "code": "market.stocks_alerts",
+        "name": "Alerts",
+        "description": "Permission bundle owned by stocks for alerts",
+        "kind": "feature",
+        "status": "active",
+        "since": "1.0.0",
+        "replacementGroup": null
+      },
+      {
+        "code": "market.stocks_watchlists",
+        "name": "Watchlists",
+        "description": "Permission bundle owned by stocks for watchlists",
+        "kind": "feature",
+        "status": "active",
+        "since": "1.0.0",
+        "replacementGroup": null
+      }
     ]
   },
   "roles": {
