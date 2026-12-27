@@ -367,3 +367,10 @@ CREATE INDEX IF NOT EXISTS idx_stock_quote_source_market
 
 CREATE INDEX IF NOT EXISTS idx_stock_ingest_checkpoint_status
     ON stock_ingest_checkpoint (tenant_id, status, dataset);
+
+-- Reference/FK and tenant-scope supporting indexes (DATABASE_SPEC.md section 10.1,
+-- DB180; baseline parity with 0001_stocks_reference_indexes).
+CREATE INDEX IF NOT EXISTS idx_stock_alert_event_rule_id
+    ON stock_alert_event (rule_id);
+CREATE INDEX IF NOT EXISTS idx_stock_instrument_translation_instrument_id
+    ON stock_instrument_translation (instrument_id);
