@@ -75,12 +75,12 @@
   },
   "surfaces": {
     "sdkwork-stocks-h5": {
-      "deployApplicationId": "390911605438681088",
-      "deployApplicationUuid": "e55f10c7-7384-48ef-98eb-f8c801bb99e6"
+      "deployApplicationId": "396343799137177600",
+      "deployApplicationUuid": "b5e8481c-e258-4bd3-b9d4-6ec30fbeca5e"
     },
     "sdkwork-stocks-pc": {
-      "deployApplicationId": "390911605430292480",
-      "deployApplicationUuid": "215c7850-9477-41a4-a7de-a9c60f6a66ad"
+      "deployApplicationId": "396344377561059328",
+      "deployApplicationUuid": "37bcc93a-0dee-4f26-b58d-f1519c47ce11"
     }
   },
   "tokens": {
@@ -90,7 +90,7 @@
     "ownershipScope": "TENANT"
   },
   "repository": {
-    "deployApplicationId": "390911675106070528",
-    "deployApplicationUuid": "b803826f-9f1b-4f7d-8d01-94b9640627dc"
+    "deployApplicationId": "396343799560802304",
+    "deployApplicationUuid": "989ca399-f97b-4631-b68e-76f4f09be006"
   }
 }

@@ -22,4 +22,15 @@ VALUES
      '2026-11-02T00:00:00Z', '2026-11-02T00:00:00Z'),
     ('stock-source-demo-synthetic', '100001', 'demo', 'CN_A', 'synthetic', 0,
      'internal_demo', 'internal_only', 'disabled', '{"notes":"synthetic data for local development"}',
-     '2026-11-02T00:00:00Z', '2026-11-02T00:00:00Z');
+     '2026-11-02T00:00:00Z', '2026-11-02T00:00:00Z')
+ON CONFLICT (id) DO UPDATE SET
+    tenant_id = EXCLUDED.tenant_id,
+    provider = EXCLUDED.provider,
+    market_code = EXCLUDED.market_code,
+    feed_type = EXCLUDED.feed_type,
+    delay_seconds = EXCLUDED.delay_seconds,
+    entitlement_tier = EXCLUDED.entitlement_tier,
+    license_scope = EXCLUDED.license_scope,
+    status = EXCLUDED.status,
+    config_json = EXCLUDED.config_json,
+    updated_at = EXCLUDED.updated_at;

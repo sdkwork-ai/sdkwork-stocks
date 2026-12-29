@@ -212,7 +212,28 @@ function buildSql(instruments, snapshot, sourcePath) {
     ];
     return `    (${values.join(', ')})`;
   });
-  return `${lines.join('\n')}\n${tuples.join(',\n')};\n`;
+  return `${lines.join('\n')}\n${tuples.join(',\n')}\nON CONFLICT (id) DO UPDATE SET
+    tenant_id = EXCLUDED.tenant_id,
+    company_id = EXCLUDED.company_id,
+    listing_id = EXCLUDED.listing_id,
+    market_code = EXCLUDED.market_code,
+    exchange_code = EXCLUDED.exchange_code,
+    board_code = EXCLUDED.board_code,
+    ticker = EXCLUDED.ticker,
+    isin = EXCLUDED.isin,
+    company_name = EXCLUDED.company_name,
+    security_type = EXCLUDED.security_type,
+    share_class = EXCLUDED.share_class,
+    currency_code = EXCLUDED.currency_code,
+    lot_size = EXCLUDED.lot_size,
+    price_tick_minor = EXCLUDED.price_tick_minor,
+    listed_at = EXCLUDED.listed_at,
+    delisted_at = EXCLUDED.delisted_at,
+    is_tradable = EXCLUDED.is_tradable,
+    status = EXCLUDED.status,
+    source = EXCLUDED.source,
+    updated_at = EXCLUDED.updated_at;
+`;
 }
 
 /**

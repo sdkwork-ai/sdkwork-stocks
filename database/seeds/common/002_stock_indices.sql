@@ -17,4 +17,17 @@ VALUES
     ('stock-index-us-ixic', '100001', 'US', 'IXIC', '纳斯达克综合指数', 'broad', 'Nasdaq', 'USD', '1971-02-05', '100', FALSE, 'active', '2026-11-02T00:00:00Z', '2026-11-02T00:00:00Z'),
     ('stock-index-us-spx', '100001', 'US', 'SPX', '标普500指数', 'broad', 'S&P Dow Jones Indices', 'USD', '1957-03-04', '10', FALSE, 'active', '2026-11-02T00:00:00Z', '2026-11-02T00:00:00Z'),
     ('stock-index-us-dji', '100001', 'US', 'DJI', '道琼斯工业平均指数', 'price_weighted', 'S&P Dow Jones Indices', 'USD', '1896-05-26', '40.94', FALSE, 'active', '2026-11-02T00:00:00Z', '2026-11-02T00:00:00Z'),
-    ('stock-index-us-rut', '100001', 'US', 'RUT', '罗素2000指数', 'small_cap', 'FTSE Russell', 'USD', '1984-01-01', '1000', FALSE, 'active', '2026-11-02T00:00:00Z', '2026-11-02T00:00:00Z');
+    ('stock-index-us-rut', '100001', 'US', 'RUT', '罗素2000指数', 'small_cap', 'FTSE Russell', 'USD', '1984-01-01', '1000', FALSE, 'active', '2026-11-02T00:00:00Z', '2026-11-02T00:00:00Z')
+ON CONFLICT (id) DO UPDATE SET
+    tenant_id = EXCLUDED.tenant_id,
+    market_code = EXCLUDED.market_code,
+    index_code = EXCLUDED.index_code,
+    name = EXCLUDED.name,
+    index_type = EXCLUDED.index_type,
+    publisher = EXCLUDED.publisher,
+    currency_code = EXCLUDED.currency_code,
+    base_date = EXCLUDED.base_date,
+    base_value = EXCLUDED.base_value,
+    is_tradable = EXCLUDED.is_tradable,
+    status = EXCLUDED.status,
+    updated_at = EXCLUDED.updated_at;

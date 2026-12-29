@@ -13965,4 +13965,25 @@ VALUES
     ('stock-instrument-us-zws', '100001', 'company-listed-us-zws', 'company-listing-us-zws', 'US', 'NYSE', 'MAIN', 'ZWS', NULL, 'Zurn Elkay Water Solutions Corporation', 'common_stock', 'ordinary', 'USD', 1, '1', '2012-03-29', NULL, TRUE, 'active', 'company:listed-directory', '2026-11-02T00:00:00Z', '2026-11-02T00:00:00Z'),
     ('stock-instrument-us-zybt', '100001', 'company-listed-us-zybt', 'company-listing-us-zybt', 'US', 'NASDAQ', 'CAPITAL', 'ZYBT', NULL, 'Zhengye Biotechnology Holding Limited Class A', 'common_stock', 'ordinary', 'USD', 1, '1', '2025-01-07', NULL, TRUE, 'active', 'company:listed-directory', '2026-11-02T00:00:00Z', '2026-11-02T00:00:00Z'),
     ('stock-instrument-us-zyme', '100001', 'company-listed-us-zyme', 'company-listing-us-zyme', 'US', 'NASDAQ', 'GLOBAL_SELECT', 'ZYME', NULL, 'Zymeworks Inc.', 'common_stock', 'ordinary', 'USD', 1, '1', '2017-04-28', NULL, TRUE, 'active', 'company:listed-directory', '2026-11-02T00:00:00Z', '2026-11-02T00:00:00Z'),
-    ('stock-instrument-us-zyn', '100001', 'company-listed-us-zyn', 'company-listing-us-zyn', 'US', 'NASDAQ', 'CAPITAL', 'ZYN', NULL, 'PTL LTD Class A', 'common_stock', 'ordinary', 'USD', 1, '1', '2024-10-16', NULL, TRUE, 'active', 'company:listed-directory', '2026-11-02T00:00:00Z', '2026-11-02T00:00:00Z');
+    ('stock-instrument-us-zyn', '100001', 'company-listed-us-zyn', 'company-listing-us-zyn', 'US', 'NASDAQ', 'CAPITAL', 'ZYN', NULL, 'PTL LTD Class A', 'common_stock', 'ordinary', 'USD', 1, '1', '2024-10-16', NULL, TRUE, 'active', 'company:listed-directory', '2026-11-02T00:00:00Z', '2026-11-02T00:00:00Z')
+ON CONFLICT (id) DO UPDATE SET
+    tenant_id = EXCLUDED.tenant_id,
+    company_id = EXCLUDED.company_id,
+    listing_id = EXCLUDED.listing_id,
+    market_code = EXCLUDED.market_code,
+    exchange_code = EXCLUDED.exchange_code,
+    board_code = EXCLUDED.board_code,
+    ticker = EXCLUDED.ticker,
+    isin = EXCLUDED.isin,
+    company_name = EXCLUDED.company_name,
+    security_type = EXCLUDED.security_type,
+    share_class = EXCLUDED.share_class,
+    currency_code = EXCLUDED.currency_code,
+    lot_size = EXCLUDED.lot_size,
+    price_tick_minor = EXCLUDED.price_tick_minor,
+    listed_at = EXCLUDED.listed_at,
+    delisted_at = EXCLUDED.delisted_at,
+    is_tradable = EXCLUDED.is_tradable,
+    status = EXCLUDED.status,
+    source = EXCLUDED.source,
+    updated_at = EXCLUDED.updated_at;

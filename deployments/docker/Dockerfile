@@ -12,6 +12,9 @@ RUN apt-get update \
   && useradd --system --uid 10001 --create-home --home-dir /app app
 
 WORKDIR /app
+COPY database /app/database
+COPY etc/oem /app/etc/oem
+ENV SDKWORK_STOCKS_APP_ROOT=/app
 COPY target/release/sdkwork-api-stocks-standalone-gateway /usr/local/bin/sdkwork-api-stocks-standalone-gateway
 
 ENV SDKWORK_STOCKS_APPLICATION_PUBLIC_INGRESS_BIND=0.0.0.0:18083
