@@ -3,7 +3,7 @@
 - Module: `sdkwork-stocks`
 - Database module: `stocks` (`stock_` prefix, PostgreSQL, authoritative server)
 - Owner: `stocks-platform`
-- Status: initialization schema (15 tables) + instrument/index/source seeds
+- Status: initialization schema (16 tables; 3 reserved for planned corporate-action/FX features) + instrument/index/source seeds
 
 ## Boundary
 
@@ -30,14 +30,14 @@ scaled independently. Company-side deletion never cascades into market history.
 | `stock_quote_daily` | unique `(tenant_id, instrument_id, trade_date)`; original bars never overwritten by adjusted values |
 | `stock_quote_snapshot` | one row per `(tenant_id, instrument_id)`; this is the authoritative live price and market cap |
 | `stock_market_cap_daily` | unique `(tenant_id, instrument_id, trade_date)`; share counts drive cap history |
-| `stock_corporate_action` | event rows only; ex-date drives adjustment-factor computation |
-| `stock_adjustment_factor` | unique `(tenant_id, instrument_id, trade_date)`; adjustment happens at query time |
+| `stock_corporate_action` | reserved for planned corporate-action ingestion; no runtime reader/writer yet |
+| `stock_adjustment_factor` | reserved for planned query-time adjustment; unique `(tenant_id, instrument_id, trade_date)` |
 | `stock_index` / `stock_index_member` | index membership is effective-dated; a member may enter and leave repeatedly |
 | `stock_watchlist` | unique default list per `(tenant_id, owner_user_id)` via partial unique index |
 | `stock_watchlist_item` | unique `(tenant_id, watchlist_id, instrument_id)`; tenant and owner are re-checked on write |
 | `stock_alert_rule` | rules hang off a watchlist item; `cooldown_seconds` prevents alert storms |
 | `stock_quote_source` | unique `(tenant_id, provider, market_code, feed_type)`; entitlement tier and delay drive response metadata |
-| `stock_fx_rate` | unique `(tenant_id, base_currency, quote_currency, rate_date)`; used for cross-market cap normalization |
+| `stock_fx_rate` | reserved for planned cross-market cap normalization; unique `(tenant_id, base_currency, quote_currency, rate_date)` |
 | `stock_ingest_checkpoint` | unique `(tenant_id, source_id, dataset)`; cursor and health for every feed |
 
 ## Units
@@ -55,14 +55,15 @@ the rounding drift that floating-point market caps suffer at scale.
 ```
 provider feed -> stock_quote_source (entitlement) -> stock_ingest_checkpoint (cursor)
               -> stock_quote_daily / stock_quote_snapshot / stock_market_cap_daily
-              -> corporate actions -> adjustment factors
+              -> (planned) corporate actions -> adjustment factors
 ```
 
 - Each dataset has its own checkpoint row; a failed feed never blocks another market.
 - Snapshots are upserted by `(tenant_id, instrument_id)`; daily bars by
   `(tenant_id, instrument_id, trade_date)`.
-- Corporate actions invalidate adjustment factors from the ex-date forward; recomputation is
-  idempotent and bounded by `instrument_id`.
+- When the planned corporate-action feature is wired, corporate actions will invalidate
+  adjustment factors from the ex-date forward; recomputation must stay idempotent and bounded by
+  `instrument_id`.
 
 ## API surface
 

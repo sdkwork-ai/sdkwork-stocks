@@ -7,16 +7,24 @@ Canonical lifecycle assets for `sdkwork-stocks` per `DATABASE_FRAMEWORK_SPEC.md`
 - databaseRole: `authoritative-server`
 - engine: `postgres`
 - tablePrefix: `stock_`
-- contract: `contract/schema.yaml` (15 tables, materialized from the baseline)
+- contract: `contract/schema.yaml` (16 tables, materialized from the baseline)
 
 ## Initialization state
 
 The module is in **initialization state** for greenfield deployments:
 
-1. **Baseline** — `database/ddl/baseline/postgres/0001_stocks_baseline.sql` is the authoritative DDL snapshot (15 tables, indexes, and no cross-module foreign keys).
+1. **Baseline** — `database/ddl/baseline/postgres/0001_stocks_baseline.sql` is the authoritative DDL snapshot (16 tables, indexes, and no cross-module foreign keys).
 2. **Migrations** — `database/migrations/postgres/` is reserved for post-GA incremental changes and is intentionally empty.
 3. **Seeds** — `003_stock_instruments.sql` is generated from the company listed directory; `001_stock_quote_sources.sql` and `002_stock_indices.sql` are authored. `database/seeds/seed.manifest.json` is the load order authority.
 4. **Drift** — run `pnpm db:drift:check` before release.
+
+## Planned schema reservations
+
+Three initialization tables are reserved for planned domain features and currently have no
+runtime reader or writer: `stock_corporate_action`, `stock_adjustment_factor`, and
+`stock_fx_rate`. The active quote, watchlist, alert, index, and ingestion paths do not depend
+on them; wire them only together with the corresponding corporate-action/FX services and
+API contracts.
 
 ## Domain boundary
 
