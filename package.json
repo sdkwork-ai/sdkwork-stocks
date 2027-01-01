@@ -9,6 +9,7 @@
     "node": ">=22"
   },
   "scripts": {
+    "prod": "node ../sdkwork-specs/tools/oem-browser-online-dev.mjs --root . --deployment-profile cloud --environment production",
     "dev": "pnpm dev:standalone",
     "dev:standalone": "node scripts/sdkwork-command.mjs dev --deployment-profile standalone --environment development",
     "dev:cloud": "node scripts/sdkwork-command.mjs dev --deployment-profile cloud --environment development",
