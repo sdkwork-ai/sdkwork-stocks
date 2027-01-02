@@ -298,11 +298,11 @@ importers:
   sdks/sdkwork-stocks-open-sdk/sdkwork-stocks-open-sdk-typescript:
     dependencies:
       '@sdkwork/sdk-common':
-        specifier: ^1.0.11
-        version: 1.0.11
+        specifier: workspace:*
+        version: link:../../../../sdkwork-sdk-commons/sdkwork-sdk-common-typescript
       '@sdkwork/utils':
-        specifier: ^0.11.2
-        version: 0.11.2
+        specifier: workspace:*
+        version: link:../../../../sdkwork-utils/packages/sdkwork-utils-typescript
 
 packages:
 
@@ -898,15 +898,8 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@sdkwork/sdk-common@1.0.11':
-    resolution: {integrity: sha512-kTOuFIiHuK9J+gsEkYnUEh1D6qZ7GDvD1tZbaCT/xrHmbOuaTCf3FUHnise3fLdie+pmmuxlqxMIfCeb/nWR4g==}
-    engines: {node: '>=18.0.0'}
-
   '@sdkwork/utils@0.11.0':
     resolution: {integrity: sha512-GTW9LPBkrNy3jdzbnEGzLd1wRYZly5NNkXt2W0ZZElmsbAfkEIi9oFa1O4+E9lSDwsYRkHjNvzeAb8waacVTow==}
-
-  '@sdkwork/utils@0.11.2':
-    resolution: {integrity: sha512-Gt2F8D8hUQoShhhkPNJOgiDNE871xSSj2OBoEFvCprHUnMf1D/ltTz5Mrgm0uV4J/Qrsg7h2QMhWYDerQzw+sQ==}
 
   '@tybys/wasm-util@0.10.5':
     resolution: {integrity: sha512-dOGOPxlaNV+G046mZzN+9C0dAcQZeSKcXiVaM0TYy/LM4ttTmgSBDxYfovcYI8Em3+eAbiAYpvWLOv8+ZVRJKA==}
@@ -2011,13 +2004,7 @@ snapshots:
   '@rollup/rollup-win32-x64-msvc@4.68.8':
     optional: true
 
-  '@sdkwork/sdk-common@1.0.11':
-    dependencies:
-      '@sdkwork/utils': 0.11.2
-
   '@sdkwork/utils@0.11.0': {}
-
-  '@sdkwork/utils@0.11.2': {}
 
   '@tybys/wasm-util@0.10.5':
     dependencies:
