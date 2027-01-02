@@ -139,3 +139,66 @@ AGPL-3.0-or-later
 - If an HTTP/OpenAPI generated-owned file was modified locally, its previous content is copied to `.sdkwork/manual-backups/` before overwrite or removal.
 - RPC SDK source workspaces use convention-first evidence by default: RPC SDK family naming, language workspace naming, `rpc/*.manifest.json`, proto source references, generated client source, and native package manifests.
 - Use `sdkgen inspect --protocol rpc` to verify RPC convention evidence. Request persisted generator evidence only with `--emit-control-plane` for release, CI, audit, or migration workflows; evidence paths are derived by generator convention.
+
+<!-- sdkwork:sdk-docs:start -->
+<!-- sdkwork-docs:hash=14ac7ca77cca1e83b9abf92ddffdad7b7c6a1e7993d6230769dae47a849117d8 template=1 -->
+## SDK Capability Reference (Generated)
+
+> Generated from `sdk-manifest.json`, `specs/component.spec.json`, and the family OpenAPI contract by `sdkwork-specs/tools/sync-sdk-docs.mjs`. Do not edit this block by hand; run the sync command after regenerating the SDK.
+
+### Contract
+
+| Fact | Value |
+| --- | --- |
+| Title | SDKWork Stocks Open API SDK |
+| SDK family | `sdkwork-stocks-open-sdk` |
+| SDK owner | `sdkwork-stocks` |
+| API authority | `sdkwork-stocks.open` |
+| Surface | `open-api` |
+| API prefix | `/open/v3/api/stocks` |
+| Protocol | `http-openapi` |
+| Auth | anonymous |
+| Primary client | `see generated README` |
+| License | `AGPL-3.0-or-later` |
+
+### Resource Operations
+
+| Resource | Action | HTTP | Auth | Call path | Summary |
+| --- | --- | --- | --- | --- | --- |
+| `stocks.instruments` | `list` | `GET /open/v3/api/stocks/instruments` | anonymous | `stocks.instruments.list` | Stocks instruments.list |
+| `stocks.instruments` | `retrieve` | `GET /open/v3/api/stocks/instruments/{instrumentId}` | anonymous | `stocks.instruments.retrieve` | Stocks instruments.retrieve |
+| `stocks.quotes.snapshots` | `list` | `GET /open/v3/api/stocks/quotes/snapshots` | anonymous | `stocks.quotes.snapshots.list` | Stocks quotes.snapshots.list |
+| `stocks.rankings` | `list` | `GET /open/v3/api/stocks/rankings` | anonymous | `stocks.rankings.list` | Stocks rankings.list |
+| `stocks.quotes.daily` | `list` | `GET /open/v3/api/stocks/instruments/{instrumentId}/quotes/daily` | anonymous | `stocks.quotes.daily.list` | Stocks quotes.daily.list |
+
+### Language Packages
+
+| Language | Package | Install | Workspace | Status |
+| --- | --- | --- | --- | --- |
+| TypeScript | `@sdkwork/stocks-open-sdk` | `npm install @sdkwork/stocks-open-sdk` | `sdkwork-stocks-open-sdk-typescript` | materialized |
+
+### Dependency SDKs
+
+No dependency SDKs declared (`sdkDependencies: []`).
+
+### Agent And Machine Entrypoints
+
+- [AGENTS.md](AGENTS.md) — agent integration guide
+- [sdk-capabilities.json](sdk-capabilities.json) — machine-readable capability index
+- [stocks-open-sdk-integration/SKILL.md](skills/stocks-open-sdk-integration/SKILL.md) — integration skill (declared in [skills/README.md](skills/README.md))
+- Generated language READMEs: `sdkwork-stocks-open-sdk-typescript/generated/server-openapi/README.md`
+
+### Regenerate And Verify
+
+Run from the repository root:
+
+```bash
+node sdks/sdkwork-stocks-open-sdk/bin/generate-sdk.mjs
+node ../sdkwork-specs/tools/sync-sdk-docs.mjs --repo .
+node ../sdkwork-specs/tools/check-sdk-docs-standard.mjs --repo .
+```
+
+### License
+
+`AGPL-3.0-or-later` — see repository [LICENSE](../../LICENSE).
+<!-- sdkwork:sdk-docs:end -->

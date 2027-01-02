@@ -13,12 +13,12 @@
     "preview": "vite preview",
     "typecheck": "pnpm build:sdk && tsc --noEmit",
     "clean": "pnpm --dir ../.. clean",
-    "build:sdk": "pnpm --dir ../../sdks/sdkwork-stocks-open-sdk build"
+    "build:sdk": "pnpm --dir ../../sdks/sdkwork-stocks-open-sdk/sdkwork-stocks-open-sdk-typescript run build"
   },
   "dependencies": {
     "react": "catalog:",
     "react-dom": "catalog:",
-    "sdkwork-stocks-open-sdk-generated-typescript": "workspace:*",
+    "@sdkwork/stocks-open-sdk": "workspace:*",
     "@sdkwork/sdk-common": "workspace:*"
   },
   "devDependencies": {

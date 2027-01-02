@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "sdkFamily": "sdkwork-stocks-open-sdk",
+  "sdkName": "sdkwork-stocks-open-sdk",
+  "packageName": "@sdkwork/stocks-open-sdk",
+  "transportPackageName": "sdkwork-stocks-open-sdk-generated-typescript",
+  "typescript": {
+    "composedRoot": "sdkwork-stocks-open-sdk-typescript",
+    "composedEntry": "sdkwork-stocks-open-sdk-typescript/src/index.ts",
+    "transportRoot": "sdkwork-stocks-open-sdk-typescript/generated/server-openapi",
+    "transportEntry": "sdkwork-stocks-open-sdk-typescript/generated/server-openapi/src/index.ts"
+  },
+  "workspace": "sdkwork-stocks-open-sdk",
+  "title": "SDKWork Stocks Open API SDK",
+  "apiVersion": "0.1.0",
+  "authoritySpec": "openapi/sdkwork-stocks-open-api.openapi.json",
+  "generationInputSpec": "openapi/sdkwork-stocks-open-api.sdkgen.json",
+  "sdkOwner": "sdkwork-stocks",
+  "apiAuthority": "sdkwork-stocks.open",
+  "discoverySurface": {
+    "sdkTarget": "open",
+    "apiPrefix": "/open/v3/api/stocks",
+    "generatedProtocols": [
+      "http"
+    ],
+    "manualTransports": []
+  },
+  "sdkDependencies": [],
+  "languages": [
+    {
+      "language": "typescript",
+      "workspace": "sdkwork-stocks-open-sdk-typescript",
+      "generationState": "materialized",
+      "releaseState": "not_published",
+      "generatedPath": "sdkwork-stocks-open-sdk-typescript/generated/server-openapi",
+      "packagePath": "sdkwork-stocks-open-sdk-typescript",
+      "manifestPath": "sdkwork-stocks-open-sdk-typescript/package.json",
+      "name": "@sdkwork/stocks-open-sdk",
+      "version": "0.1.1",
+      "description": "SDKWork Stocks Open API SDK"
+    }
+  ]
+}

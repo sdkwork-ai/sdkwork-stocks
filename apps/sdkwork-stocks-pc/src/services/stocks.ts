@@ -1,4 +1,4 @@
-import { createClient } from "sdkwork-stocks-open-sdk-generated-typescript";
+import { createClient } from "@sdkwork/stocks-open-sdk";
 
 const configuredBaseUrl = import.meta.env.VITE_SDKWORK_STOCKS_APPLICATION_PUBLIC_HTTP_URL;
 const baseUrl =

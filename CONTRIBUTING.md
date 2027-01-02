@@ -10,7 +10,7 @@
 
 ## SDK Families
 
-This repository owns: none.
+This repository owns: `sdkwork-stocks-open-sdk`.
 
 ## Before Opening A Pull Request
 

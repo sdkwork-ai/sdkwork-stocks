@@ -232,15 +232,15 @@ importers:
       '@sdkwork/sdk-common':
         specifier: workspace:*
         version: link:../../../sdkwork-sdk-commons/sdkwork-sdk-common-typescript
+      '@sdkwork/stocks-open-sdk':
+        specifier: workspace:*
+        version: link:../../sdks/sdkwork-stocks-open-sdk/sdkwork-stocks-open-sdk-typescript
       react:
         specifier: 19.3.1
         version: 19.3.1
       react-dom:
         specifier: 19.3.1
         version: 19.3.1(react@19.3.1)
-      sdkwork-stocks-open-sdk-generated-typescript:
-        specifier: workspace:*
-        version: link:../../sdks/sdkwork-stocks-open-sdk
     devDependencies:
       '@types/node':
         specifier: ^24.0.0
@@ -266,15 +266,15 @@ importers:
       '@sdkwork/sdk-common':
         specifier: workspace:*
         version: link:../../../sdkwork-sdk-commons/sdkwork-sdk-common-typescript
+      '@sdkwork/stocks-open-sdk':
+        specifier: workspace:*
+        version: link:../../sdks/sdkwork-stocks-open-sdk/sdkwork-stocks-open-sdk-typescript
       react:
         specifier: 19.3.1
         version: 19.3.1
       react-dom:
         specifier: 19.3.1
         version: 19.3.1(react@19.3.1)
-      sdkwork-stocks-open-sdk-generated-typescript:
-        specifier: workspace:*
-        version: link:../../sdks/sdkwork-stocks-open-sdk
     devDependencies:
       '@types/node':
         specifier: ^24.0.0
@@ -295,24 +295,14 @@ importers:
         specifier: ^7.1.0
         version: 7.3.8(@types/node@24.19.2)(lightningcss@1.33.0)
 
-  sdks/sdkwork-stocks-open-sdk:
+  sdks/sdkwork-stocks-open-sdk/sdkwork-stocks-open-sdk-typescript:
     dependencies:
       '@sdkwork/sdk-common':
-        specifier: ^1.0.5
-        version: 1.0.9
+        specifier: ^1.0.11
+        version: 1.0.11
       '@sdkwork/utils':
-        specifier: ^0.11.0
-        version: 0.11.0
-    devDependencies:
-      '@types/node':
-        specifier: ^20.0.0
-        version: 20.19.43
-      rollup:
-        specifier: ^4.0.0
-        version: 4.68.8
-      typescript:
-        specifier: ^5.3.0
-        version: 5.9.3
+        specifier: ^0.11.2
+        version: 0.11.2
 
 packages:
 
@@ -908,12 +898,15 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@sdkwork/sdk-common@1.0.9':
-    resolution: {integrity: sha512-XxBsHd8aRULe3cp/hPmlqGoJshMaM47bEXLTAZfEzYEXBUUmKmFTZhhjkVVYaNxIFo1nh5T7bXTjXhffiRkgvg==}
+  '@sdkwork/sdk-common@1.0.11':
+    resolution: {integrity: sha512-kTOuFIiHuK9J+gsEkYnUEh1D6qZ7GDvD1tZbaCT/xrHmbOuaTCf3FUHnise3fLdie+pmmuxlqxMIfCeb/nWR4g==}
     engines: {node: '>=18.0.0'}
 
   '@sdkwork/utils@0.11.0':
     resolution: {integrity: sha512-GTW9LPBkrNy3jdzbnEGzLd1wRYZly5NNkXt2W0ZZElmsbAfkEIi9oFa1O4+E9lSDwsYRkHjNvzeAb8waacVTow==}
+
+  '@sdkwork/utils@0.11.2':
+    resolution: {integrity: sha512-Gt2F8D8hUQoShhhkPNJOgiDNE871xSSj2OBoEFvCprHUnMf1D/ltTz5Mrgm0uV4J/Qrsg7h2QMhWYDerQzw+sQ==}
 
   '@tybys/wasm-util@0.10.5':
     resolution: {integrity: sha512-dOGOPxlaNV+G046mZzN+9C0dAcQZeSKcXiVaM0TYy/LM4ttTmgSBDxYfovcYI8Em3+eAbiAYpvWLOv8+ZVRJKA==}
@@ -938,9 +931,6 @@ packages:
 
   '@types/json-schema@7.0.15':
     resolution: {integrity: sha512-5+fP8P8MFNC+AyZCDxrB2pkZFPGzqQWUzpSeuuVLvm8VMcorNYavBqoFcxK8bQz4Qsbn4oUEEem4wDLfcysGHA==}
-
-  '@types/node@20.19.43':
-    resolution: {integrity: sha512-6oYBAi5ikg4Pl+kGsoYtawUMBT2zZMCvPNF7pVLnHZfd1zf38DRiWn/gT01RYCdUqkv7Fhr+C9ot4/tb+2sVvA==}
 
   '@types/node@22.20.5':
     resolution: {integrity: sha512-U2+DNr+wSjpsTS/wZGYHq7GcwfuSmKiKvoPvK22zwTlRhU91yOniN4qRR5KhIjvif7ysw/dz/hKmfDH0Ris4aA==}
@@ -2021,11 +2011,13 @@ snapshots:
   '@rollup/rollup-win32-x64-msvc@4.68.8':
     optional: true
 
-  '@sdkwork/sdk-common@1.0.9':
+  '@sdkwork/sdk-common@1.0.11':
     dependencies:
-      '@sdkwork/utils': 0.11.0
+      '@sdkwork/utils': 0.11.2
 
   '@sdkwork/utils@0.11.0': {}
+
+  '@sdkwork/utils@0.11.2': {}
 
   '@tybys/wasm-util@0.10.5':
     dependencies:
@@ -2058,10 +2050,6 @@ snapshots:
   '@types/estree@1.0.10': {}
 
   '@types/json-schema@7.0.15': {}
-
-  '@types/node@20.19.43':
-    dependencies:
-      undici-types: 6.21.0
 
   '@types/node@22.20.5':
     dependencies:

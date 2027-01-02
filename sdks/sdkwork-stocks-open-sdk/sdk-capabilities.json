@@ -1,0 +1,132 @@
+{
+  "schemaVersion": 1,
+  "kind": "sdkwork.sdk.capabilities",
+  "templateVersion": "1",
+  "sourceFingerprint": "sha256:14ac7ca77cca1e83b9abf92ddffdad7b7c6a1e7993d6230769dae47a849117d8",
+  "generatedBy": "sdkwork-specs/tools/sync-sdk-docs.mjs",
+  "sdkFamily": "sdkwork-stocks-open-sdk",
+  "sdkName": "sdkwork-stocks-open-sdk",
+  "title": "SDKWork Stocks Open API SDK",
+  "sdkOwner": "sdkwork-stocks",
+  "apiAuthority": "sdkwork-stocks.open",
+  "apiPrefix": "/open/v3/api/stocks",
+  "surface": "open-api",
+  "protocol": "http-openapi",
+  "authModes": [
+    "anonymous"
+  ],
+  "primaryClient": null,
+  "packageName": "@sdkwork/stocks-open-sdk",
+  "languages": [
+    {
+      "language": "typescript",
+      "packageName": "@sdkwork/stocks-open-sdk",
+      "transportPackageName": "sdkwork-stocks-open-sdk-generated-typescript",
+      "workspace": "sdkwork-stocks-open-sdk-typescript",
+      "generatedOutput": "sdkwork-stocks-open-sdk-typescript/generated/server-openapi",
+      "generatedReadme": "sdkwork-stocks-open-sdk-typescript/generated/server-openapi/README.md",
+      "install": "npm install @sdkwork/stocks-open-sdk",
+      "status": "materialized",
+      "version": "0.1.1"
+    }
+  ],
+  "resources": [
+    {
+      "name": "stocks.instruments",
+      "tag": "stocks",
+      "operations": [
+        {
+          "operationId": "instruments.list",
+          "callPath": "stocks.instruments.list",
+          "action": "list",
+          "httpMethod": "GET",
+          "path": "/open/v3/api/stocks/instruments",
+          "auth": "anonymous",
+          "summary": "Stocks instruments.list"
+        },
+        {
+          "operationId": "instruments.retrieve",
+          "callPath": "stocks.instruments.retrieve",
+          "action": "retrieve",
+          "httpMethod": "GET",
+          "path": "/open/v3/api/stocks/instruments/{instrumentId}",
+          "auth": "anonymous",
+          "summary": "Stocks instruments.retrieve"
+        }
+      ]
+    },
+    {
+      "name": "stocks.quotes.daily",
+      "tag": "stocks",
+      "operations": [
+        {
+          "operationId": "quotes.daily.list",
+          "callPath": "stocks.quotes.daily.list",
+          "action": "list",
+          "httpMethod": "GET",
+          "path": "/open/v3/api/stocks/instruments/{instrumentId}/quotes/daily",
+          "auth": "anonymous",
+          "summary": "Stocks quotes.daily.list"
+        }
+      ]
+    },
+    {
+      "name": "stocks.quotes.snapshots",
+      "tag": "stocks",
+      "operations": [
+        {
+          "operationId": "quotes.snapshots.list",
+          "callPath": "stocks.quotes.snapshots.list",
+          "action": "list",
+          "httpMethod": "GET",
+          "path": "/open/v3/api/stocks/quotes/snapshots",
+          "auth": "anonymous",
+          "summary": "Stocks quotes.snapshots.list"
+        }
+      ]
+    },
+    {
+      "name": "stocks.rankings",
+      "tag": "stocks",
+      "operations": [
+        {
+          "operationId": "rankings.list",
+          "callPath": "stocks.rankings.list",
+          "action": "list",
+          "httpMethod": "GET",
+          "path": "/open/v3/api/stocks/rankings",
+          "auth": "anonymous",
+          "summary": "Stocks rankings.list"
+        }
+      ]
+    }
+  ],
+  "dependencies": [],
+  "docs": {
+    "readme": "README.md",
+    "agents": "AGENTS.md",
+    "capabilities": "sdk-capabilities.json",
+    "skill": "skills/stocks-open-sdk-integration/SKILL.md",
+    "repoIndex": "sdks/README.md",
+    "generatedReadmes": [
+      "sdkwork-stocks-open-sdk-typescript/generated/server-openapi/README.md"
+    ]
+  },
+  "regenerate": {
+    "generate": "node sdks/sdkwork-stocks-open-sdk/bin/generate-sdk.mjs",
+    "syncDocs": "node ../sdkwork-specs/tools/sync-sdk-docs.mjs --repo .",
+    "checkDocs": "node ../sdkwork-specs/tools/check-sdk-docs-standard.mjs --repo .",
+    "verify": []
+  },
+  "constraints": [
+    "no-raw-http-for-missing-methods",
+    "no-generated-output-edits",
+    "no-local-dto-forks",
+    "no-manual-auth-headers",
+    "no-tenant-selector-parameters",
+    "no-client-generated-trace-id",
+    "no-dependency-api-regeneration",
+    "no-backend-sdk-outside-backend-admin",
+    "no-hardcoded-credentials"
+  ]
+}

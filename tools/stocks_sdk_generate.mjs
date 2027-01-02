@@ -18,6 +18,7 @@ import { fileURLToPath } from "node:url";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const GENERATOR = path.resolve(ROOT, "..", "sdkwork-sdk-generator", "bin", "sdkgen.js");
 const OPEN_SDK_ROOT = path.join(ROOT, "sdks", "sdkwork-stocks-open-sdk");
+const OPEN_SDK_OUTPUT = path.join(OPEN_SDK_ROOT, "sdkwork-stocks-open-sdk-typescript", "generated", "server-openapi");
 const APP_SDK_ROOT = path.join(ROOT, "sdks", "sdkwork-stocks-app-sdk");
 const OPEN_SPEC = path.join(ROOT, "apis", "open-api", "stocks", "openapi.json");
 const APP_SPEC = path.join(ROOT, "apis", "app-api", "stocks", "openapi.json");
@@ -43,7 +44,7 @@ run("node", [
   "-i",
   OPEN_SPEC,
   "-o",
-  OPEN_SDK_ROOT,
+  OPEN_SDK_OUTPUT,
   "-n",
   "sdkwork-stocks-open-sdk",
   "-t",
@@ -52,7 +53,7 @@ run("node", [
   "typescript",
   "--standard-profile",
   "sdkwork-v3",
-  "--fixed-sdk-version",
+  "--sdk-version",
   "0.1.0",
   "--package-name",
   "@sdkwork/stocks-open-sdk",
@@ -64,6 +65,10 @@ run("node", [
   "SDKWork stocks public market-data SDK",
   "--license",
   "AGPL-3.0-or-later",
+  "--sdk-root",
+  OPEN_SDK_ROOT,
+  "--sdk-name",
+  "sdkwork-stocks-open-sdk",
 ]);
 run("node", [
   GENERATOR,

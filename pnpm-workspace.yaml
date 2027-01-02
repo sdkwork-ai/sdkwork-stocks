@@ -1,6 +1,6 @@
 packages:
   - "apps/*"
-  - "sdks/sdkwork-stocks-open-sdk"
+  - "sdks/sdkwork-stocks-open-sdk/sdkwork-stocks-open-sdk-typescript"
   - "../sdkwork-sdk-commons/sdkwork-sdk-common-typescript"
   - "../sdkwork-utils/packages/sdkwork-utils-typescript"
 
